@@ -26,24 +26,37 @@
   </style>
   <style>
     :root {
-      --bg-app: #eef2f6;
-      --bg-panel: #1e293b;
-      --bg-panel-light: #334155;
-      --text-light: #f8fafc;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #059669;
-      --success-hover: #047857;
-      --excel-green: #15803d;
-      --excel-green-hover: #166534;
-      --warning-bg: #fef3c7;
-      --warning-border: #f59e0b;
-      --warning-text: #92400e;
-      --info-bg: #e0f2fe;
-      --info-border: #0284c7;
-      --info-text: #075985;
-      --border: #cbd5e1;
-      --paper-bg: #ffffff;
+      /* Orman & Hassas Mühendislik Renk Mimarisi */
+      --bg-canvas: #E7ECEF;
+      --bg-canvas-dot: rgba(15, 26, 23, 0.11);
+      --bg-shell: #0F1A17;
+      --bg-shell-elevated: #182824;
+      --bg-shell-hover: #213630;
+      --border-shell: #263D36;
+      --text-shell: #F1F5F4;
+      --text-shell-muted: #9CB0A9;
+
+      --emerald: #0D7A5F;
+      --emerald-hover: #0A634D;
+      --emerald-bright: #10B981;
+      --emerald-soft: #E6F4F0;
+      --emerald-border: #A7DFD0;
+
+      --surface: #FFFFFF;
+      --surface-subtle: #F6F8F9;
+      --border-ui: #D1DBE0;
+      --text-main: #111C19;
+      --text-muted: #52645F;
+
+      --amber-bg: #FEF3C7;
+      --amber-border: #F59E0B;
+      --amber-text: #92400E;
+
+      --paper-bg: #FFFFFF;
+      --paper-shadow:
+        0 1px 2px rgba(15, 26, 23, 0.06),
+        0 12px 28px -8px rgba(15, 26, 23, 0.14),
+        0 24px 48px -16px rgba(15, 26, 23, 0.12);
     }
 
     * {
@@ -53,56 +66,106 @@
     }
 
     body {
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-      background-color: var(--bg-app);
-      color: #0f172a;
+      font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Üst Kontrol Paneli */
+    /* Özel İnce Kaydırma Çubukları */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(15, 26, 23, 0.22);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(15, 26, 23, 0.38);
+    }
+
+    .svg-ico {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       TEK SATIR KOMUT ÇUBUĞU (BOREAL ORMAN ANTRASİTİ)
+       ============================================================ */
     .topbar {
-      background: var(--bg-panel);
-      color: var(--text-light);
-      padding: 8px 14px;
+      background: var(--bg-shell);
+      color: var(--text-shell);
+      padding: 7px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 9px;
-      border-bottom: 1px solid #0f172a;
-      z-index: 25;
+      gap: 8px;
+      border-bottom: 1px solid #09110F;
+      box-shadow: 0 2px 10px rgba(9, 17, 15, 0.18);
+      z-index: 30;
+      position: relative;
     }
 
     .brand {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      line-height: 1.2;
+      align-items: center;
+      gap: 9px;
       padding-right: 12px;
-      border-right: 1px solid var(--bg-panel-light);
+      border-right: 1px solid var(--border-shell);
+    }
+
+    .brand-emblem {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--emerald), #084C3B);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ECFDF5;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.18;
     }
 
     .brand-title {
       font-weight: 700;
-      font-size: 14.5px;
-      color: #ffffff;
+      font-size: 13.5px;
+      color: #FFFFFF;
       letter-spacing: 0.2px;
     }
 
     .brand-subtitle {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
-      color: #38bdf8;
-      margin-top: 1px;
+      color: var(--emerald-bright);
+      letter-spacing: 0.15px;
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex: 1;
     }
 
@@ -110,37 +173,40 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      background: var(--bg-panel-light);
-      padding: 4px 8px;
+      background: var(--bg-shell-elevated);
+      border: 1px solid var(--border-shell);
+      padding: 3.5px 8px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
     }
 
     .ctrl-group label {
-      color: #cbd5e1;
+      color: var(--text-shell-muted);
       white-space: nowrap;
-    }
-
-    .ctrl-group select,
-    .ctrl-group input[type="text"] {
-      background: #0f172a;
-      color: #fff;
-      border: 1px solid #475569;
-      border-radius: 4px;
-      padding: 3px 6px;
-      font-size: 12px;
+      font-weight: 500;
     }
 
     .ctrl-group select {
+      background: #0B1412;
+      color: #FFFFFF;
+      border: 1px solid var(--border-shell);
+      border-radius: 4px;
+      padding: 2.5px 6px;
+      font-size: 11.5px;
       cursor: pointer;
+      outline: none;
+    }
+
+    .ctrl-group select:focus {
+      border-color: var(--emerald-bright);
     }
 
     .detect-badge {
-      font-size: 11px;
-      background: #0f172a;
-      color: #38bdf8;
-      border: 1px solid #0284c7;
-      padding: 2px 7px;
+      font-size: 10.5px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 1.5px 6px;
       border-radius: 4px;
       white-space: nowrap;
     }
@@ -149,145 +215,224 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 12px;
+      font-size: 11.5px;
+      color: var(--text-shell);
       cursor: pointer;
       user-select: none;
-      background: var(--bg-panel-light);
-      padding: 5px 8px;
+      background: var(--bg-shell-elevated);
+      border: 1px solid var(--border-shell);
+      padding: 4.5px 8px;
       border-radius: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ctrl-check:hover {
+      background: var(--bg-shell-hover);
     }
 
     .ctrl-check input {
-      accent-color: var(--primary);
+      accent-color: var(--emerald-bright);
       cursor: pointer;
+    }
+
+    /* İmza & Kurum Özeti Kapsülü (Viewport Zen) */
+    .signer-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-shell-elevated);
+      color: var(--text-shell);
+      border: 1px solid var(--border-shell);
+      padding: 4.5px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .signer-pill-btn:hover,
+    .signer-pill-btn.active {
+      background: var(--bg-shell-hover);
+      border-color: var(--emerald-bright);
+    }
+
+    .signer-pill-btn .pill-tag {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6EE7B7;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
     }
 
     .actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       margin-left: auto;
     }
 
     button {
       border: none;
       border-radius: 6px;
-      padding: 7px 11px;
-      font-size: 12px;
+      padding: 6px 11px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      transition: all 0.15s ease;
+      font-family: inherit;
     }
 
-    .btn-secondary {
-      background: var(--bg-panel-light);
-      color: #fff;
+    .btn-shell {
+      background: var(--bg-shell-elevated);
+      color: var(--text-shell);
+      border: 1px solid var(--border-shell);
     }
-    .btn-secondary:hover {
-      background: #475569;
+    .btn-shell:hover {
+      background: var(--bg-shell-hover);
+      border-color: #3B5C52;
     }
 
     .btn-excel {
-      background: var(--excel-green);
-      color: #fff;
+      background: #14362B;
+      color: #A7F3D0;
+      border: 1px solid #1F5745;
     }
     .btn-excel:hover:not(:disabled) {
-      background: var(--excel-green-hover);
+      background: #1B4739;
+      color: #FFFFFF;
     }
     .btn-excel:disabled {
-      opacity: 0.45;
+      opacity: 0.4;
       cursor: not-allowed;
     }
 
-    .btn-print {
-      background: var(--primary);
-      color: #fff;
-      font-size: 12.5px;
-      padding: 7px 14px;
+    .btn-primary {
+      background: var(--emerald);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 13px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
-    .btn-print:hover:not(:disabled) {
-      background: var(--primary-hover);
+    .btn-primary:hover:not(:disabled) {
+      background: var(--emerald-hover);
     }
-    .btn-print:disabled {
-      opacity: 0.45;
+    .btn-primary:disabled {
+      opacity: 0.4;
       cursor: not-allowed;
     }
 
-    /* İmza, Kurum Başlığı & Onay Bilgileri Şeridi */
-    .signers-bar {
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-      padding: 6px 14px;
+    /* ============================================================
+       CAM EFEKTLİ AÇILIR İMZA & KURUM ÇEKMECESİ (POPOVER)
+       ============================================================ */
+    .signers-popover {
+      position: fixed;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      width: min(740px, calc(100vw - 24px));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(15, 26, 23, 0.16);
+      border-radius: 12px;
+      box-shadow:
+        0 4px 12px rgba(15, 26, 23, 0.08),
+        0 24px 48px -12px rgba(15, 26, 23, 0.24);
+      padding: 14px 16px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .signers-popover.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .popover-header {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-ui);
+    }
+
+    .popover-title {
+      display: flex;
       align-items: center;
       gap: 7px;
-      font-size: 12px;
-      z-index: 20;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
     }
 
-    .signer-field {
+    .popover-title svg {
+      color: var(--emerald);
+    }
+
+    .popover-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .pop-field {
       display: flex;
-      align-items: center;
-      gap: 5px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      padding: 3.5px 7px;
-      border-radius: 6px;
+      flex-direction: column;
+      gap: 4px;
     }
 
-    .signer-field label {
-      font-weight: 700;
-      color: #334155;
-      white-space: nowrap;
+    .pop-field.span-2 {
+      grid-column: span 2;
+    }
+
+    .pop-field label {
       font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
-    .signer-field input,
-    .signer-field select {
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 3px 6px;
-      font-size: 11.5px;
-      color: #0f172a;
-      background: #f8fafc;
-      width: 136px;
-    }
-
-    .signer-field input.org-input {
-      width: 175px;
-    }
-
-    .signer-field input:focus,
-    .signer-field select:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: #ffffff;
-    }
-
-    .signer-field input.date-input {
-      width: 88px;
-      text-align: center;
-      font-weight: 700;
-      color: #1e40af;
-    }
-
-    .signer-field select.spacing-select {
-      width: 142px;
-      cursor: pointer;
-    }
-
-    /* Uyarı ve Oturum Kurtarma Şeritleri */
-    .alert-banner {
-      background: var(--warning-bg);
-      border-bottom: 1px solid var(--warning-border);
-      color: var(--warning-text);
-      padding: 6px 16px;
+    .pop-field input,
+    .pop-field select {
+      border: 1px solid var(--border-ui);
+      border-radius: 6px;
+      padding: 6px 9px;
       font-size: 12px;
+      color: var(--text-main);
+      background: #FFFFFF;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pop-field input:focus,
+    .pop-field select:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(13, 122, 95, 0.12);
+    }
+
+    .pop-field input.date-input {
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    /* ============================================================
+       BİLGİ VE OTURUM KURTARMA ŞERİTLERİ
+       ============================================================ */
+    .alert-banner {
+      background: var(--amber-bg);
+      border-bottom: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      padding: 5px 16px;
+      font-size: 11.5px;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -296,16 +441,22 @@
     }
 
     .session-banner {
-      background: var(--info-bg);
-      border-bottom: 1px solid var(--info-border);
-      color: var(--info-text);
-      padding: 6px 16px;
-      font-size: 12px;
+      background: var(--emerald-soft);
+      border-bottom: 1px solid var(--emerald-border);
+      color: #065F46;
+      padding: 5px 16px;
+      font-size: 11.5px;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .session-banner-actions {
@@ -315,29 +466,31 @@
     }
 
     .btn-restore-session {
-      background: #0284c7;
-      color: #fff;
-      padding: 4px 10px;
-      font-size: 11.5px;
+      background: var(--emerald);
+      color: #FFFFFF;
+      padding: 3.5px 9px;
+      font-size: 11px;
       border-radius: 5px;
     }
     .btn-restore-session:hover {
-      background: #0369a1;
+      background: var(--emerald-hover);
     }
 
     .btn-discard-session {
-      background: #ffffff;
-      color: #075985;
-      border: 1px solid #7dd3fc;
-      padding: 4px 8px;
-      font-size: 11.5px;
+      background: #FFFFFF;
+      color: #065F46;
+      border: 1px solid var(--emerald-border);
+      padding: 3.5px 7px;
+      font-size: 11px;
       border-radius: 5px;
     }
     .btn-discard-session:hover {
-      background: #f0f9ff;
+      background: #F0FDF9;
     }
 
-    /* Ana Gövde */
+    /* ============================================================
+       ANA ÇALIŞMA ALANI & ÇİZİM MASASI DOKUSU
+       ============================================================ */
     .workspace {
       display: flex;
       flex: 1;
@@ -346,35 +499,39 @@
 
     /* Sol Liste Paneli */
     .sidebar {
-      width: 315px;
-      background: #ffffff;
-      border-right: 1px solid var(--border);
+      width: 300px;
+      background: var(--surface);
+      border-right: 1px solid var(--border-ui);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
+      z-index: 10;
     }
 
     .sidebar-header {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      background: #f8fafc;
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border-ui);
+      background: var(--surface-subtle);
       display: flex;
       flex-direction: column;
       gap: 7px;
     }
 
     .file-meta {
-      font-size: 12px;
-      color: #0f172a;
+      font-size: 11.5px;
+      color: var(--text-main);
       font-weight: 700;
       word-break: break-all;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .filter-tabs {
       display: flex;
-      gap: 4px;
-      background: #e2e8f0;
-      padding: 3px;
+      gap: 3px;
+      background: #E2E8EC;
+      padding: 2.5px;
       border-radius: 6px;
     }
 
@@ -383,40 +540,60 @@
       padding: 4px 6px;
       font-size: 11px;
       background: transparent;
-      color: #334155;
+      color: var(--text-muted);
       justify-content: center;
       border-radius: 4px;
     }
 
     .filter-tab.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      background: #FFFFFF;
+      color: var(--emerald);
+      box-shadow: 0 1px 2px rgba(15, 26, 23, 0.1);
     }
 
     .sidebar-tools {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .sidebar-tools button {
       flex: 1;
       padding: 4px 8px;
       font-size: 11px;
-      background: #e2e8f0;
-      color: #1e293b;
+      background: #E8EEF1;
+      color: var(--text-main);
       justify-content: center;
     }
     .sidebar-tools button:hover {
-      background: #cbd5e1;
+      background: #DAE3E7;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 8px;
+      color: var(--text-muted);
+      pointer-events: none;
     }
 
     .search-input {
       width: 100%;
-      padding: 6px 9px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      font-size: 12px;
+      padding: 5.5px 9px 5.5px 27px;
+      border: 1px solid var(--border-ui);
+      border-radius: 6px;
+      font-size: 11.5px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--emerald);
     }
 
     .sheet-list {
@@ -432,19 +609,19 @@
       padding: 6px 8px;
       border-radius: 6px;
       border: 1px solid transparent;
-      margin-bottom: 3px;
-      transition: background 0.12s;
+      margin-bottom: 2px;
+      transition: background 0.12s ease, border-color 0.12s ease;
     }
 
     .sheet-item:hover {
-      background: #f1f5f9;
-      border-color: #e2e8f0;
+      background: #F2F6F7;
+      border-color: #DCE5E9;
     }
 
     .sheet-item input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      accent-color: var(--primary);
+      width: 14px;
+      height: 14px;
+      accent-color: var(--emerald);
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -456,116 +633,263 @@
     }
 
     .sheet-title {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: #0f172a;
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .sheet-stats {
-      font-size: 11px;
-      color: #64748b;
+      font-size: 10.5px;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 5px;
+      margin-top: 1px;
     }
 
     .pill {
       display: inline-block;
       padding: 1px 5px;
       border-radius: 4px;
-      font-size: 10px;
-      font-weight: 600;
+      font-size: 9.5px;
+      font-weight: 700;
     }
     .pill-memur {
-      background: #dbeafe;
-      color: #1e40af;
+      background: #E2E8F0;
+      color: #334155;
     }
     .pill-ormanci {
-      background: #dcfce7;
-      color: #166534;
-    }
-    .pill-warn {
-      background: #fef3c7;
-      color: #92400e;
+      background: var(--emerald-soft);
+      color: #065F46;
     }
     .pill-edited {
-      background: #ede9fe;
-      color: #5b21b6;
+      background: #FEF3C7;
+      color: #92400E;
     }
 
     .btn-single-print {
-      padding: 4px 7px;
-      font-size: 11px;
-      background: #eff6ff;
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
+      padding: 4.5px;
+      background: #F1F5F7;
+      color: var(--text-muted);
+      border: 1px solid var(--border-ui);
+      border-radius: 5px;
       flex-shrink: 0;
     }
     .btn-single-print:hover {
-      background: var(--primary);
-      color: #fff;
+      background: var(--emerald);
+      color: #FFFFFF;
+      border-color: var(--emerald);
     }
 
-    /* Önizleme Alanı */
+    /* Çizim Masası Noktalı Önizleme Alanı */
     .preview-area {
       flex: 1;
       overflow: auto;
-      padding: 20px;
+      padding: 22px 24px 36px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 24px;
+      gap: 28px;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--bg-canvas-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+      position: relative;
     }
 
-    /* İlk Açılış Sürükle-Bırak Kutusu */
-    .dropzone {
+    /* ============================================================
+       5. İLK AÇILIŞ SAHNESİ (HERO DROPZONE & TOPOĞRAFİK EĞRİLER)
+       ============================================================ */
+    .hero-stage {
       margin: auto;
       width: 100%;
-      max-width: 620px;
-      background: #ffffff;
-      border: 2.5px dashed #94a3b8;
-      border-radius: 16px;
-      padding: 44px 32px;
+      max-width: 740px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 26, 23, 0.14);
+      border-radius: 18px;
+      padding: 36px 36px 26px 36px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 4px 12px rgba(15, 26, 23, 0.04),
+        0 20px 44px -12px rgba(15, 26, 23, 0.12);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .dropzone:hover {
-      border-color: var(--primary);
-      background: #eff6ff;
+    .hero-stage:hover {
+      border-color: var(--emerald);
       transform: translateY(-2px);
+      box-shadow:
+        0 6px 16px rgba(13, 122, 95, 0.08),
+        0 24px 52px -12px rgba(15, 26, 23, 0.16);
     }
 
-    .dropzone-icon {
-      font-size: 46px;
-      margin-bottom: 12px;
+    .hero-topo-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.055;
+      pointer-events: none;
+      color: var(--bg-shell);
     }
 
-    .dropzone h2 {
-      font-size: 19px;
-      color: #0f172a;
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+
+    .hero-icon-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--bg-shell);
+      color: var(--emerald-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px -4px rgba(15, 26, 23, 0.28);
+    }
+
+    .hero-stage h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.2px;
       margin-bottom: 8px;
     }
 
-    .dropzone p {
-      font-size: 13.5px;
-      color: #475569;
+    .hero-desc {
+      font-size: 13px;
+      color: var(--text-muted);
       line-height: 1.55;
-      margin-bottom: 16px;
+      max-width: 560px;
+      margin-bottom: 22px;
     }
 
-    .dropzone .formats {
-      display: inline-block;
-      background: #f1f5f9;
-      color: #334155;
+    .hero-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .hero-step-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-ui);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--emerald);
+    }
+
+    .step-num {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 1.5px 6px;
+      border-radius: 4px;
+    }
+
+    .step-title {
       font-size: 12px;
-      padding: 5px 12px;
-      border-radius: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .step-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .hero-btn-upload {
+      background: var(--emerald);
+      color: #FFFFFF;
+      padding: 9px 18px;
+      font-size: 12.5px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(13, 122, 95, 0.25);
+    }
+
+    .hero-formats {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-ui);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .hero-signature-footer {
+      width: 100%;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-ui);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .hero-signature-footer strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .hero-signature-footer .sig-accent {
+      color: var(--emerald);
       font-weight: 600;
     }
 
@@ -573,64 +897,89 @@
     .global-drop-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(37, 99, 235, 0.88);
-      color: #fff;
+      background: rgba(15, 26, 23, 0.88);
+      color: #FFFFFF;
       display: none;
       align-items: center;
       justify-content: center;
       flex-direction: column;
+      gap: 10px;
       z-index: 9999;
-      font-size: 24px;
+      font-size: 20px;
       font-weight: 700;
       pointer-events: none;
-      backdrop-filter: blur(3px);
+      backdrop-filter: blur(4px);
     }
     .global-drop-overlay.active {
       display: flex;
     }
 
     /* ============================================================
-       SANAL RENDER KAPSAYICISI & KAĞIT DIŞI DÜZENLEME ÇUBUĞU
+       YÜZEN KAĞIT & HAYALET ARAÇ ROZETİ (VIEWPORT ZEN)
        ============================================================ */
     .person-card-wrapper {
       width: 210mm;
       display: flex;
       flex-direction: column;
       content-visibility: auto;
-      contain-intrinsic-size: 210mm 292mm;
+      contain-intrinsic-size: 210mm 286mm;
     }
 
-    /* Kağıt Dışı Üst Düzenleme Çubuğu (A4 Sayfasının Hemen Üstünde) */
-    .card-screen-toolbar {
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-      background: #1e293b;
-      color: #f8fafc;
-      border-radius: 8px 8px 0 0;
-      padding: 6px 12px;
+    /* Kağıdın Dışında Duran Zarif Hayalet Üst Bilgi & Yüzen Rozet */
+    .paper-floating-header {
+      font-family: "Inter", "Segoe UI", sans-serif;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11.5px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+      padding: 0 2px 6px 2px;
+      min-height: 24px;
     }
 
-    .card-screen-toolbar .hint {
-      color: #cbd5e1;
-    }
-    .card-screen-toolbar .hint strong {
-      color: #ffffff;
-    }
-
-    .btn-reset-person {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #f59e0b;
-      padding: 2.5px 8px;
+    .paper-ghost-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 11px;
-      border-radius: 4px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.1px;
     }
-    .btn-reset-person:hover {
-      background: #fde68a;
+
+    .paper-ghost-label strong {
+      color: var(--text-main);
+    }
+
+    .paper-floating-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .floating-mini-badge {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(15, 26, 23, 0.14);
+      color: var(--text-main);
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border-radius: 99px;
+      box-shadow: 0 2px 6px rgba(15, 26, 23, 0.06);
+    }
+
+    .floating-mini-badge:hover {
+      background: #FFFFFF;
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .floating-mini-badge.warn-badge {
+      background: #FFFBEB;
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+    .floating-mini-badge.warn-badge:hover {
+      background: #FEF3C7;
     }
 
     /* ============================================================
@@ -642,35 +991,31 @@
       height: 277mm;
       min-height: 277mm;
       max-height: 277mm;
-      background: #ffffff;
-      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.14);
-      border: 1px solid #cbd5e1;
-      border-top: none;
+      background: var(--paper-bg);
+      box-shadow: var(--paper-shadow);
+      border: 1px solid rgba(15, 26, 23, 0.12);
+      border-radius: 2px;
       padding: 6mm 10mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       font-family: "Times New Roman", Times, serif;
       font-variant-numeric: tabular-nums;
-      color: #000;
+      color: #000000;
       position: relative;
       overflow: hidden;
     }
 
     /* Saf Kağıt Önizleme Modu (WYSIWYG) */
-    body.clean-preview-mode .card-screen-toolbar,
+    body.clean-preview-mode .paper-floating-header,
     body.clean-preview-mode .row-actions,
     body.clean-preview-mode .sig-placeholder-hint {
       display: none !important;
     }
 
-    body.clean-preview-mode .person-page {
-      border-top: 1px solid #cbd5e1;
-    }
-
     body.clean-preview-mode .hour-input.is-edited {
       background: transparent !important;
-      color: #000 !important;
+      color: #000000 !important;
     }
 
     .person-form-table {
@@ -683,11 +1028,11 @@
 
     .person-form-table th,
     .person-form-table td {
-      border: 1px solid #000;
+      border: 1px solid #000000;
       padding: 1.6pt 6pt;
       font-size: 10pt;
       line-height: 1.12;
-      color: #000;
+      color: #000000;
       font-family: "Times New Roman", Times, serif;
     }
 
@@ -696,8 +1041,8 @@
       font-weight: 700;
       text-align: center;
       padding: 3pt 6pt !important;
-      border-top: 1.5pt solid #000 !important;
-      background: #ffffff;
+      border-top: 1.5pt solid #000000 !important;
+      background: #FFFFFF;
       letter-spacing: 0.3px;
     }
 
@@ -706,9 +1051,9 @@
       font-weight: 700;
       text-align: center;
       padding: 4pt 6pt !important;
-      border-top: 1.5pt solid #000 !important;
-      border-bottom: 1.5pt solid #000 !important;
-      background: #f8fafc;
+      border-top: 1.5pt solid #000000 !important;
+      border-bottom: 1.5pt solid #000000 !important;
+      background: #F8FAFC;
     }
 
     .person-meta-label {
@@ -727,9 +1072,9 @@
       font-weight: 700;
       text-align: center;
       padding: 3.2pt 4pt;
-      border-top: 1.5pt solid #000 !important;
-      border-bottom: 1.5pt solid #000 !important;
-      background: #f1f5f9;
+      border-top: 1.5pt solid #000000 !important;
+      border-bottom: 1.5pt solid #000000 !important;
+      background: #F1F5F9;
       font-size: 10pt;
     }
 
@@ -743,21 +1088,21 @@
     }
 
     .person-day-row.weekend td {
-      background-color: #f8fafc;
+      background-color: #F8FAFC;
     }
 
     .person-day-row:hover td {
-      background-color: #eff6ff;
+      background-color: #F0FDF9;
     }
 
     body.clean-preview-mode .person-day-row:hover td {
       background-color: inherit;
     }
     body.clean-preview-mode .person-day-row.weekend:hover td {
-      background-color: #f8fafc;
+      background-color: #F8FAFC;
     }
 
-    /* Hücre İçi Düzenlenebilir Saat Alanı (Excel Kas Hafızası: Tekerlek/Ok Tuzağı Yok) */
+    /* Hücre İçi Düzenlenebilir Saat Alanı */
     .hour-input {
       width: 100%;
       border: 1px dashed transparent;
@@ -767,7 +1112,7 @@
       font-variant-numeric: tabular-nums;
       font-size: 9.8pt;
       font-weight: 700;
-      color: #000;
+      color: #000000;
       padding: 0;
       margin: 0;
       outline: none;
@@ -776,28 +1121,34 @@
 
     .hour-input:hover,
     .hour-input:focus {
-      border-color: #2563eb;
-      background: #ffffff;
+      border-color: var(--emerald);
+      background: #FFFFFF;
     }
 
     .hour-input.is-edited {
-      color: #1d4ed8;
-      background: #eff6ff;
+      color: var(--emerald);
+      background: var(--emerald-soft);
     }
 
-    /* Satır İçi Ekran Aksiyon Butonu (Yalnız Veriyi Sil) */
+    /* Sessiz Satır İçi Etkileşim (Progressive Disclosure: Yalnız Hover/Focus'ta Belirir) */
     .row-actions {
       position: absolute;
-      right: 4px;
+      right: 5px;
       top: 50%;
       transform: translateY(-50%);
-      display: none;
+      display: inline-flex;
+      align-items: center;
       gap: 3px;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-family: "Inter", "Segoe UI", sans-serif;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
     }
 
-    .person-day-row.has-data .row-actions {
-      display: inline-flex;
+    .person-day-row.has-data:hover .row-actions,
+    .person-day-row.has-data:focus-within .row-actions {
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .btn-row-act {
@@ -807,15 +1158,16 @@
       line-height: 13px;
       border-radius: 3px;
       font-weight: 600;
+      gap: 2px;
     }
 
     .btn-clear-val {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #f59e0b;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #F59E0B;
     }
     .btn-clear-val:hover {
-      background: #fde68a;
+      background: #FDE68A;
     }
 
     .person-total-row td {
@@ -824,9 +1176,9 @@
       font-size: 10.2pt;
       font-weight: 700;
       padding: 2.8pt 6pt;
-      border-top: 1.5pt solid #000 !important;
-      border-bottom: 1.5pt solid #000 !important;
-      background: #f1f5f9;
+      border-top: 1.5pt solid #000000 !important;
+      border-bottom: 1.5pt solid #000000 !important;
+      background: #F1F5F9;
     }
 
     /* ============================================================
@@ -839,7 +1191,7 @@
       font-family: "Times New Roman", Times, serif;
       font-variant-numeric: tabular-nums;
       font-size: 10.2pt;
-      color: #000;
+      color: #000000;
       display: flex;
       flex-direction: column;
       gap: 10pt;
@@ -885,7 +1237,6 @@
       transition: margin-bottom 0.15s ease;
     }
 
-    /* Islak İmza Modunda Kalem İmza Boşluğu Açılır */
     .signature-section.wet-signature .sig-heading {
       margin-bottom: 18pt;
     }
@@ -903,7 +1254,7 @@
     }
 
     .sig-placeholder-hint {
-      color: #94a3b8;
+      color: #94A3B8;
       font-style: italic;
       font-weight: 400;
       font-size: 9pt;
@@ -914,8 +1265,9 @@
        ============================================================ */
     .sheet-container {
       background: var(--paper-bg);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
-      border: 1px solid #cbd5e1;
+      box-shadow: var(--paper-shadow);
+      border: 1px solid rgba(15, 26, 23, 0.12);
+      border-radius: 2px;
       padding: 8mm;
       width: fit-content;
       max-width: 100%;
@@ -926,11 +1278,11 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      border-bottom: 1.5px solid #0f172a;
+      border-bottom: 1.5px solid #0F1A17;
       padding-bottom: 4px;
       margin-bottom: 8px;
       font-size: 11px;
-      color: #1e293b;
+      color: #111C19;
     }
 
     table.excel-table {
@@ -938,8 +1290,8 @@
       font-family: "Times New Roman", Times, serif;
       font-variant-numeric: tabular-nums;
       font-size: 10pt;
-      color: #000;
-      background: #fff;
+      color: #000000;
+      background: #FFFFFF;
     }
 
     table.excel-table th,
@@ -954,7 +1306,7 @@
 
     table.excel-table thead th,
     table.excel-table thead td {
-      background-color: #f1f5f9;
+      background-color: #F1F5F9;
       font-weight: 700;
     }
 
@@ -984,20 +1336,20 @@
        ============================================================ */
     @media print {
       body {
-        background: #fff !important;
+        background: #FFFFFF !important;
         height: auto !important;
         overflow: visible !important;
         display: block !important;
       }
 
       .topbar,
-      .signers-bar,
+      .signers-popover,
       .sidebar,
-      .dropzone,
+      .hero-stage,
       .alert-banner,
       .session-banner,
       .global-drop-overlay,
-      .card-screen-toolbar,
+      .paper-floating-header,
       .row-actions,
       .sig-placeholder-hint,
       .no-print {
@@ -1011,6 +1363,8 @@
         padding: 0 !important;
         margin: 0 !important;
         width: 100% !important;
+        background: #FFFFFF !important;
+        background-image: none !important;
       }
 
       .person-card-wrapper {
@@ -1037,6 +1391,7 @@
       .person-page {
         box-shadow: none !important;
         border: none !important;
+        border-radius: 0 !important;
         padding: 0 !important;
         margin: 0 auto !important;
         width: 100% !important;
@@ -1050,18 +1405,19 @@
       .person-day-row:hover td,
       .hour-input.is-edited {
         background-color: transparent !important;
-        color: #000 !important;
+        color: #000000 !important;
       }
 
       .hour-input {
         border: none !important;
         background: transparent !important;
-        color: #000 !important;
+        color: #000000 !important;
       }
 
       .sheet-container {
         box-shadow: none !important;
         border: none !important;
+        border-radius: 0 !important;
         padding: 0 !important;
         margin: 0 !important;
         width: 100% !important;
@@ -1073,7 +1429,7 @@
       .person-form-table td,
       table.excel-table th,
       table.excel-table td {
-        border-color: #000 !important;
+        border-color: #000000 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -1093,15 +1449,28 @@
 
   <!-- Tam Ekran Sürükle-Bırak Göstergesi -->
   <div id="globalOverlay" class="global-drop-overlay">
-    <div>📂 Excel Dosyasını Buraya Bırakın</div>
-    <div style="font-size: 14px; font-weight: 400; margin-top: 8px;">Ay/Yıl ve personel cetvelleri otomatik ayrıştırılacak</div>
+    <svg class="svg-ico" style="width:42px; height:42px; color:#10B981;" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </svg>
+    <div>Excel Dosyasını Buraya Bırakın</div>
+    <div style="font-size: 13.5px; font-weight: 400; color: #9CB0A9;">Ay/Yıl ve personel cetvelleri otomatik ayrıştırılacak</div>
   </div>
 
-  <!-- Üst Kontrol Paneli -->
+  <!-- Tek Satır Komut Çubuğu -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-title">Özkan KANBUR</div>
-      <div class="brand-subtitle">Türk Mühendisliğinin Dijital Gücü</div>
+      <div class="brand-emblem" aria-hidden="true">
+        <svg class="svg-ico" style="width:16px; height:16px;" viewBox="0 0 24 24">
+          <path d="M12 2L4 12h5l-3 6h12l-3-6h5L12 2z"/>
+          <line x1="12" y1="18" x2="12" y2="22"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">Özkan KANBUR</div>
+        <div class="brand-subtitle">Türk Mühendisliğinin Dijital Gücü</div>
+      </div>
     </div>
 
     <div class="controls">
@@ -1114,7 +1483,7 @@
       </div>
 
       <div class="ctrl-group">
-        <label for="monthSelect">Ay / Yıl:</label>
+        <label for="monthSelect">Dönem:</label>
         <select id="monthSelect">
           <option value="1">Ocak</option>
           <option value="2">Şubat</option>
@@ -1133,6 +1502,16 @@
         <span id="detectBadge" class="detect-badge hidden" title="Ay ve yıl bilgisinin nereden tespit edildiği"></span>
       </div>
 
+      <!-- İmza & Kurum Özeti Kapsülü -->
+      <button type="button" class="signer-pill-btn" id="btnToggleSigners" title="İmza sahipleri, tarih ve kurum başlığını düzenle">
+        <svg class="svg-ico" style="color:#10B981;" viewBox="0 0 24 24">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        <span id="signerSummaryText">İmza &amp; Kurum Ayarları</span>
+        <span class="pill-tag">Düzenle</span>
+      </button>
+
       <label class="ctrl-check" id="wrapHideZero" title="Toplam saati 0 olan personeli listeden gizler">
         <input type="checkbox" id="chkHideZero" checked />
         <span>0 Saatlikleri Gizle</span>
@@ -1143,74 +1522,130 @@
         <span>Hafta Sonu</span>
       </label>
 
-      <label class="ctrl-check" id="wrapCleanPreview" title="Düzenleme butonlarını ve ipuçlarını gizleyerek saf A4 baskı görünümünü gösterir">
+      <label class="ctrl-check" id="wrapCleanPreview" title="Yüzen rozetleri ve ipuçlarını gizleyerek saf A4 baskı görünümünü gösterir">
         <input type="checkbox" id="chkCleanPreview" />
-        <span>Saf Kağıt Önizleme</span>
+        <span>Saf Kağıt</span>
       </label>
     </div>
 
     <div class="actions">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm,.xlsb,.ods" class="hidden" />
-      <button type="button" class="btn-secondary" id="btnOpenFile">📂 Excel Seç</button>
-      <button type="button" class="btn-excel" id="btnExportExcel" disabled title="Stil ve =SUM() formüllerini koruyarak güncel Excel dosyasını indirir">📥 Güncel Excel İndir</button>
-      <button type="button" class="btn-print" id="btnPrintAll" disabled>🖨️ Yazdır / PDF Kaydet</button>
+      <button type="button" class="btn-shell" id="btnOpenFile">
+        <svg class="svg-ico" viewBox="0 0 24 24">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Excel Seç</span>
+      </button>
+      <button type="button" class="btn-excel" id="btnExportExcel" disabled title="Stil ve =SUM() formüllerini koruyarak güncel Excel dosyasını indirir">
+        <svg class="svg-ico" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Güncel Excel</span>
+      </button>
+      <button type="button" class="btn-primary" id="btnPrintAll" disabled>
+        <svg class="svg-ico" viewBox="0 0 24 24">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        <span id="btnPrintAllLabel">Yazdır / PDF</span>
+      </button>
     </div>
   </header>
 
-  <!-- Manuel Kurum, İmza & Onay Bilgileri Şeridi -->
-  <section class="signers-bar" id="signersBar">
-    <div class="signer-field" title="İsteğe bağlı kurum üst başlığı (boş bırakılırsa basılmaz)">
-      <label for="orgHeaderInput">🏢 Kurum Başlığı:</label>
-      <input type="text" id="orgHeaderInput" class="org-input" placeholder="Opsiyonel (Örn: Ayancık O.İ.M.)" />
+  <!-- Cam Efektli Açılır İmza & Kurum Çekmecesi -->
+  <div class="signers-popover" id="signersPopover" role="dialog" aria-label="İmza ve Kurum Ayarları">
+    <div class="popover-header">
+      <div class="popover-title">
+        <svg class="svg-ico" viewBox="0 0 24 24">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        <span>Resmî Evrak Kurum Başlığı, İmza Sahipleri ve Düzen Ayarları</span>
+      </div>
+      <button type="button" id="btnCloseSigners" style="background:#F1F5F7; color:#334155; padding:4px 8px; font-size:11px;">
+        <svg class="svg-ico" viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        <span>Kapat</span>
+      </button>
     </div>
 
-    <div class="signer-field" title="İlgili aydan bir sonraki ayın ilk günü otomatik hesaplanır, dilerseniz değiştirebilirsiniz">
-      <label for="sigDateInput">📅 İmza Tarihi:</label>
-      <input type="text" id="sigDateInput" class="date-input" placeholder="01.12.2026" />
-    </div>
+    <div class="popover-grid">
+      <div class="pop-field span-2">
+        <label for="orgHeaderInput">Kurum / İşletme Üst Başlığı (Boş bırakılırsa basılmaz)</label>
+        <input type="text" id="orgHeaderInput" placeholder="Opsiyonel (Örn: AYANCIK ORMAN İŞLETME MÜDÜRLÜĞÜ)" />
+      </div>
 
-    <div class="signer-field">
-      <label for="uygundurNameInput">✍️ Teknik Personel:</label>
-      <input type="text" id="uygundurNameInput" placeholder="Adı Soyadı" />
-    </div>
+      <div class="pop-field">
+        <label for="sigDateInput">İmza Tarihi</label>
+        <input type="text" id="sigDateInput" class="date-input" placeholder="01.12.2026" />
+      </div>
 
-    <div class="signer-field">
-      <label for="uygundurTitleInput">🏷️ Ünvanı:</label>
-      <input type="text" id="uygundurTitleInput" placeholder="Örn: Orman End. Müh." />
-    </div>
+      <div class="pop-field">
+        <label for="uygundurNameInput">Teknik Personel Adı Soyadı (Uygundur)</label>
+        <input type="text" id="uygundurNameInput" placeholder="Adı Soyadı" />
+      </div>
 
-    <div class="signer-field">
-      <label for="onaylayanNameInput">🖋️ Onaylayan Amir:</label>
-      <input type="text" id="onaylayanNameInput" placeholder="Adı Soyadı" />
-    </div>
+      <div class="pop-field">
+        <label for="uygundurTitleInput">Teknik Personel Ünvanı</label>
+        <input type="text" id="uygundurTitleInput" placeholder="Örn: Orman Endüstri Mühendisi" />
+      </div>
 
-    <div class="signer-field">
-      <label for="onaylayanTitleInput">🏛️ Ünvanı:</label>
-      <input type="text" id="onaylayanTitleInput" placeholder="Örn: İşletme Müdürü" />
-    </div>
+      <div class="pop-field">
+        <label for="sigSpacingSelect">İmza Bloğu Düzeni</label>
+        <select id="sigSpacingSelect">
+          <option value="compact" selected>Sıkışık (E-İmza Düzeni)</option>
+          <option value="wet">Islak İmza Boşluklu (18pt)</option>
+        </select>
+      </div>
 
-    <div class="signer-field" title="E-imza için sıkışık, ıslak imza için kalem boşluklu düzen seçebilirsiniz">
-      <label for="sigSpacingSelect">✒️ İmza Düzeni:</label>
-      <select id="sigSpacingSelect" class="spacing-select">
-        <option value="compact" selected>Sıkışık (E-İmza)</option>
-        <option value="wet">Islak İmza Boşluklu</option>
-      </select>
+      <div class="pop-field">
+        <label for="onaylayanNameInput">Onaylayan Amir Adı Soyadı</label>
+        <input type="text" id="onaylayanNameInput" placeholder="Adı Soyadı" />
+      </div>
+
+      <div class="pop-field span-2">
+        <label for="onaylayanTitleInput">Onaylayan Amir Ünvanı</label>
+        <input type="text" id="onaylayanTitleInput" placeholder="Örn: Orman İşletme Müdürü" />
+      </div>
     </div>
-  </section>
+  </div>
 
   <!-- Oturum Kurtarma Şeridi -->
   <div id="sessionBanner" class="session-banner hidden">
-    <span id="sessionBannerText"></span>
+    <div class="banner-left">
+      <svg class="svg-ico" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+        <path d="M3 3v5h5"/>
+      </svg>
+      <span id="sessionBannerText"></span>
+    </div>
     <div class="session-banner-actions">
-      <button type="button" class="btn-restore-session" id="btnRestoreSession">♻️ Kaldığım Yerden Devam Et</button>
-      <button type="button" class="btn-discard-session" id="btnDiscardSession">✕ Sil</button>
+      <button type="button" class="btn-restore-session" id="btnRestoreSession">Kaldığım Yerden Devam Et</button>
+      <button type="button" class="btn-discard-session" id="btnDiscardSession">Sil</button>
     </div>
   </div>
 
   <!-- Çelişki / Bilgi Uyarı Şeridi -->
   <div id="alertBanner" class="alert-banner hidden">
-    <span id="alertText"></span>
-    <button type="button" style="background:transparent; color:#92400e; padding:2px 6px; font-size:12px;" onclick="document.getElementById('alertBanner').classList.add('hidden')">✕</button>
+    <div class="banner-left">
+      <svg class="svg-ico" viewBox="0 0 24 24">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span id="alertText"></span>
+    </div>
+    <button type="button" style="background:transparent; color:#92400E; padding:2px 6px;" onclick="document.getElementById('alertBanner').classList.add('hidden')" aria-label="Kapat">
+      <svg class="svg-ico" viewBox="0 0 24 24">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
   </div>
 
   <!-- Ana Çalışma Alanı -->
@@ -1229,20 +1664,123 @@
           <button type="button" id="btnDeselectAll">Hiçbiri</button>
         </div>
 
-        <input type="text" id="searchInput" class="search-input" placeholder="Personel veya sayfa ara..." />
+        <div class="search-box">
+          <svg class="svg-ico" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Personel veya sayfa ara..." />
+        </div>
       </div>
       <div id="itemList" class="sheet-list"></div>
     </aside>
 
-    <!-- Önizleme Alanı -->
+    <!-- Önizleme & Çizim Masası Alanı -->
     <main id="previewArea" class="preview-area">
-      <div id="dropzone" class="dropzone">
-        <div class="dropzone-icon">📑</div>
-        <h2>Yangın Fazla Mesai Excel Dosyasını Sürükleyip Bırakın</h2>
-        <p>
-          <strong>Kasım Yangın.xlsx</strong> gibi icmal dosyalarını bıraktığınızda sistem; sayfa üst başlıklarından, tarih sütunlarından ve dosya adından <strong>Ay / Yıl</strong> bilgisini otomatik tespit eder. İzin/rapor durumlarında ok tuşlarıyla günler arasında hızla gezinerek saatleri düzenleyebilir, biçim ve formülleri bozulmamış güncel Excel çıktısı alabilir ve PDF olarak kaydedebilirsiniz.
-        </p>
-        <div class="formats">.XLSX &bull; .XLS &bull; .XLSM &bull; .ODS</div>
+      <!-- 5. İlk Açılış Sahnesi (Hero Dropzone & Marka İmzası) -->
+      <div id="dropzone" class="hero-stage">
+        <!-- Arka Plan Topoğrafik Eşyükselti Eğrileri -->
+        <svg class="hero-topo-bg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M-40,90 C120,30 240,160 410,110 C580,60 680,150 850,80" />
+            <path d="M-40,145 C140,85 250,215 430,160 C600,105 690,195 850,135" />
+            <path d="M-40,205 C150,145 270,275 450,215 C620,155 710,245 850,190" />
+            <path d="M-40,265 C160,210 290,335 470,270 C640,205 720,300 850,250" />
+            <path d="M-40,330 C170,275 310,395 490,330 C660,265 730,355 850,310" />
+            <path d="M-40,395 C180,340 330,455 510,390 C680,325 740,410 850,370" />
+            <ellipse cx="610" cy="140" rx="115" ry="52" transform="rotate(-14 610 140)" />
+            <ellipse cx="610" cy="140" rx="72" ry="30" transform="rotate(-14 610 140)" />
+            <ellipse cx="195" cy="340" rx="135" ry="58" transform="rotate(11 195 340)" />
+            <ellipse cx="195" cy="340" rx="82" ry="34" transform="rotate(11 195 340)" />
+          </g>
+        </svg>
+
+        <div class="hero-content">
+          <div class="hero-kicker">
+            <svg class="svg-ico" style="width:12px; height:12px;" viewBox="0 0 24 24">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+            <span>Orman &amp; Hassas Mühendislik Stüdyosu</span>
+          </div>
+
+          <div class="hero-icon-ring">
+            <svg class="svg-ico" style="width:26px; height:26px;" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="16" y2="17"/>
+              <line x1="10" y1="9" x2="8" y2="9"/>
+            </svg>
+          </div>
+
+          <h2>Yangın Fazla Mesai İcmal Dosyasını Yükleyin</h2>
+          <p class="hero-desc">
+            Aylık icmal çalışma kitabınızı sürükleyip bırakın; sistem dönem bilgisini otomatik tespit etsin, izin ve rapor kesintilerini saniyeler içinde işleyip tek tıkla resmî PDF ve formül korumalı Excel üretsin.
+          </p>
+
+          <div class="hero-steps">
+            <div class="hero-step-card">
+              <div class="step-top">
+                <span class="step-num">ADIM 01</span>
+                <svg class="svg-ico" viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <div class="step-title">İcmal Excel'i Bırak</div>
+              <div class="step-sub">Ay/Yıl ve personel sayfaları otomatik ayrıştırılır.</div>
+            </div>
+
+            <div class="hero-step-card">
+              <div class="step-top">
+                <span class="step-num">ADIM 02</span>
+                <svg class="svg-ico" viewBox="0 0 24 24">
+                  <line x1="4" y1="21" x2="4" y2="14"/>
+                  <line x1="4" y1="10" x2="4" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="12"/>
+                  <line x1="12" y1="8" x2="12" y2="3"/>
+                  <line x1="20" y1="21" x2="20" y2="16"/>
+                  <line x1="20" y1="12" x2="20" y2="3"/>
+                </svg>
+              </div>
+              <div class="step-title">İzin / Raporları Düzenle</div>
+              <div class="step-sub">Ok tuşlarıyla günler arasında gezerek saat güncelleyin.</div>
+            </div>
+
+            <div class="hero-step-card">
+              <div class="step-top">
+                <span class="step-num">ADIM 03</span>
+                <svg class="svg-ico" viewBox="0 0 24 24">
+                  <polyline points="6 9 6 2 18 2 18 9"/>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                  <rect x="6" y="14" width="12" height="8"/>
+                </svg>
+              </div>
+              <div class="step-title">Tek Tıkla PDF &amp; Excel Al</div>
+              <div class="step-sub">Sıfır görünmeyen resmî cetvel ve biçimi korunmuş Excel.</div>
+            </div>
+          </div>
+
+          <div class="hero-cta-row">
+            <span class="hero-btn-upload" style="display:inline-flex; align-items:center; gap:7px; font-weight:600;">
+              <svg class="svg-ico" viewBox="0 0 24 24">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>Bilgisayardan Dosya Seçin veya Sürükleyin</span>
+            </span>
+            <span class="hero-formats">.XLSX &bull; .XLS &bull; .XLSM &bull; .ODS</span>
+          </div>
+
+          <div class="hero-signature-footer">
+            <strong>Özkan KANBUR</strong>
+            <span>&mdash; Orman Endüstri Mühendisi</span>
+            <span>|</span>
+            <span class="sig-accent">Türk Mühendisliğinin Dijital Gücü</span>
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -1276,6 +1814,14 @@
     const SIGNERS_STORAGE_KEY = "yangin_mesai_signers_v4";
     const SESSION_STORAGE_KEY = "yangin_mesai_session_v4";
 
+    // Satır İçi Vektörel SVG Şablonları (Sıfır Emoji)
+    const SVG_ICONS = {
+      printer: `<svg class="svg-ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+      undo: `<svg class="svg-ico" style="width:12px; height:12px;" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>`,
+      doc: `<svg class="svg-ico" style="width:12px; height:12px;" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+      close: `<svg class="svg-ico" style="width:10px; height:10px;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+    };
+
     const state = {
       fileName: "",
       rawWorkbookBase64: "",
@@ -1303,6 +1849,7 @@
     const btnOpenFile = document.getElementById("btnOpenFile");
     const btnExportExcel = document.getElementById("btnExportExcel");
     const btnPrintAll = document.getElementById("btnPrintAll");
+    const btnPrintAllLabel = document.getElementById("btnPrintAllLabel");
     const dropzone = document.getElementById("dropzone");
     const globalOverlay = document.getElementById("globalOverlay");
     const sidebar = document.getElementById("sidebar");
@@ -1322,6 +1869,11 @@
     const sessionBanner = document.getElementById("sessionBanner");
     const sessionBannerText = document.getElementById("sessionBannerText");
     const categoryTabs = document.getElementById("categoryTabs");
+
+    const btnToggleSigners = document.getElementById("btnToggleSigners");
+    const btnCloseSigners = document.getElementById("btnCloseSigners");
+    const signersPopover = document.getElementById("signersPopover");
+    const signerSummaryText = document.getElementById("signerSummaryText");
 
     const orgHeaderInput = document.getElementById("orgHeaderInput");
     const sigDateInput = document.getElementById("sigDateInput");
@@ -1348,7 +1900,6 @@
       return String(clean).replace(".", ",");
     }
 
-    // İlgili aydan bir sonraki ayın ilk gününü hesapla
     function computeNextMonthFirstDay(month, year) {
       let nextM = month + 1;
       let nextY = year;
@@ -1358,6 +1909,51 @@
       }
       return `01.${String(nextM).padStart(2, "0")}.${nextY}`;
     }
+
+    function updateSignerSummaryCapsule() {
+      const dateStr = state.signers.sigDate.trim() || computeNextMonthFirstDay(state.month, state.year);
+      const uygAd = state.signers.uygundurName.trim();
+      const onayAd = state.signers.onaylayanName.trim();
+
+      if (uygAd) {
+        signerSummaryText.textContent = `İmza: ${uygAd} • ${dateStr}`;
+      } else if (onayAd) {
+        signerSummaryText.textContent = `Onay: ${onayAd} • ${dateStr}`;
+      } else {
+        signerSummaryText.textContent = `İmza & Kurum • ${dateStr}`;
+      }
+    }
+
+    // Popover Açma / Kapatma Yönetimi
+    function setSignersPopoverOpen(isOpen) {
+      signersPopover.classList.toggle("open", isOpen);
+      btnToggleSigners.classList.toggle("active", isOpen);
+    }
+
+    btnToggleSigners.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setSignersPopoverOpen(!signersPopover.classList.contains("open"));
+    });
+
+    btnCloseSigners.addEventListener("click", () => {
+      setSignersPopoverOpen(false);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (
+        signersPopover.classList.contains("open") &&
+        !signersPopover.contains(e.target) &&
+        !btnToggleSigners.contains(e.target)
+      ) {
+        setSignersPopoverOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && signersPopover.classList.contains("open")) {
+        setSignersPopoverOpen(false);
+      }
+    });
 
     // Uygulama Başlatma
     (function initApp() {
@@ -1389,6 +1985,7 @@
 
       state.signers.sigDate = computeNextMonthFirstDay(state.month, state.year);
       sigDateInput.value = state.signers.sigDate;
+      updateSignerSummaryCapsule();
 
       checkSavedSessionBanner();
     })();
@@ -1458,7 +2055,7 @@
 
         const modCount = snap.personnel.filter((p) => p.isModified).length;
         const modText = modCount > 0 ? ` (${modCount} personelde düzenleme var)` : "";
-        sessionBannerText.textContent = `💾 Kayıtlı oturum bulundu: "${snap.fileName}"${modText} — Kayıt zamanı: ${snap.savedAt}`;
+        sessionBannerText.textContent = `Kayıtlı oturum bulundu: "${snap.fileName}"${modText} — Kayıt zamanı: ${snap.savedAt}`;
         sessionBanner.classList.remove("hidden");
       } catch (_) {}
     }
@@ -1487,6 +2084,7 @@
         yearSelectEl.value = String(state.year);
         state.signers.sigDate = computeNextMonthFirstDay(state.month, state.year);
         sigDateInput.value = state.signers.sigDate;
+        updateSignerSummaryCapsule();
 
         detectBadgeEl.textContent = "Oturumdan yüklendi";
         detectBadgeEl.classList.remove("hidden");
@@ -1522,12 +2120,14 @@
 
     sigDateInput.addEventListener("input", () => {
       state.signers.sigDate = sigDateInput.value;
+      updateSignerSummaryCapsule();
       updateAllSignatureBlocks();
     });
 
     uygundurNameInput.addEventListener("input", () => {
       state.signers.uygundurName = uygundurNameInput.value;
       saveSignersToStorage();
+      updateSignerSummaryCapsule();
       updateAllSignatureBlocks();
     });
 
@@ -1540,6 +2140,7 @@
     onaylayanNameInput.addEventListener("input", () => {
       state.signers.onaylayanName = onaylayanNameInput.value;
       saveSignersToStorage();
+      updateSignerSummaryCapsule();
       updateAllSignatureBlocks();
     });
 
@@ -1645,7 +2246,6 @@
           nextInp.focus();
           nextInp.select();
         } else {
-          // Ayın son günündeyse bir sonraki görünür personelin 1. gününe geç
           const wrappers = [...previewArea.querySelectorAll(".person-card-wrapper")];
           const curWrap = target.closest(".person-card-wrapper");
           const curIdx = wrappers.indexOf(curWrap);
@@ -1666,7 +2266,6 @@
           prevInp.focus();
           prevInp.select();
         } else {
-          // 1. gündeyse bir önceki görünür personelin son gününe geç
           const wrappers = [...previewArea.querySelectorAll(".person-card-wrapper")];
           const curWrap = target.closest(".person-card-wrapper");
           const curIdx = wrappers.indexOf(curWrap);
@@ -1742,8 +2341,31 @@
         person.dailyHours = { ...person.originalDailyHours };
         person.isModified = false;
         updateSinglePersonDOM(person);
+        return;
+      }
+
+      const btnQuickPrint = e.target.closest('[data-action="quick-print-person"]');
+      if (btnQuickPrint) {
+        const personId = btnQuickPrint.dataset.personId;
+        const person = state.personnel.find((p) => p.id === personId);
+        if (!person) return;
+        printSinglePerson(person);
       }
     });
+
+    function printSinglePerson(person) {
+      const monthObj = TURKISH_MONTHS.find((m) => m.num === state.month) || TURKISH_MONTHS[10];
+      document.title = `${person.name} - ${monthObj.name} ${state.year} Fazla Mesai Cetveli`;
+
+      state.restoreSelectionAfterPrint = {
+        mode: "individual",
+        flags: state.personnel.map((p) => p.selected)
+      };
+      state.personnel.forEach((p) => (p.selected = p.id === person.id));
+      renderPreview();
+      updatePrintPageSetup();
+      window.print();
+    }
 
     // Dosya Yükleme Olayları
     btnOpenFile.addEventListener("click", () => fileInput.click());
@@ -1796,6 +2418,7 @@
       state.month = parseInt(monthSelectEl.value, 10);
       state.signers.sigDate = computeNextMonthFirstDay(state.month, state.year);
       sigDateInput.value = state.signers.sigDate;
+      updateSignerSummaryCapsule();
       detectBadgeEl.textContent = "Manuel seçim";
       scheduleSessionSave();
       renderPreview();
@@ -1805,6 +2428,7 @@
       state.year = parseInt(yearSelectEl.value, 10);
       state.signers.sigDate = computeNextMonthFirstDay(state.month, state.year);
       sigDateInput.value = state.signers.sigDate;
+      updateSignerSummaryCapsule();
       detectBadgeEl.textContent = "Manuel seçim";
       scheduleSessionSave();
       renderPreview();
@@ -1879,7 +2503,6 @@
       const bytes = base64ToUint8Array(state.rawWorkbookBase64);
       const isZipArchive = bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
 
-      // .xlsx veya .xlsm ise JSZip ile doğrudan sheet*.xml dosyalarını cerrahi olarak güncelle
       if (isZipArchive && typeof JSZip !== "undefined") {
         try {
           const zip = await JSZip.loadAsync(bytes);
@@ -1896,7 +2519,6 @@
           const wbDoc = parser.parseFromString(await wbXmlFile.async("string"), "application/xml");
           const relsDoc = parser.parseFromString(await relsXmlFile.async("string"), "application/xml");
 
-          // rId -> Target dosya yolu haritası
           const relMap = new Map();
           relsDoc.querySelectorAll("Relationship").forEach((rel) => {
             const id = rel.getAttribute("Id");
@@ -1909,7 +2531,6 @@
             relMap.set(id, target);
           });
 
-          // Sayfa adı -> ZIP içi XML yolu haritası
           const sheetPathMap = new Map();
           wbDoc.querySelectorAll("sheet").forEach((sh) => {
             const name = sh.getAttribute("name");
@@ -1919,7 +2540,6 @@
             }
           });
 
-          // Personelleri sayfa adına göre grupla
           const peopleBySheet = new Map();
           state.personnel.forEach((p) => {
             if (!peopleBySheet.has(p.sheetName)) peopleBySheet.set(p.sheetName, []);
@@ -1938,7 +2558,6 @@
             const sheetData = sheetDoc.getElementsByTagNameNS(ns, "sheetData")[0] || sheetDoc.querySelector("sheetData");
             if (!sheetData) continue;
 
-            // Satır numarasına göre hızlı erişim haritası (1-tabanlı r özniteliği)
             const rowMap = new Map();
             const allRows = sheetData.getElementsByTagNameNS(ns, "row");
             for (let i = 0; i < allRows.length; i++) {
@@ -1952,7 +2571,6 @@
               const rowEl = rowMap.get(rowNum);
               if (!rowEl) return;
 
-              // Satırdaki mevcut <c> hücrelerini haritala ve varsayılan gün stilini bul
               const cellMap = new Map();
               let fallbackDayStyle = null;
               const dayColSet = new Set(Object.values(person.dayColMap));
@@ -1970,7 +2588,6 @@
                 }
               }
 
-              // 1..31 gün hücrelerini cerrahi olarak güncelle (stiller %100 korunur)
               for (let d = 1; d <= 31; d++) {
                 const colIdx = person.dayColMap[d];
                 if (colIdx === undefined) continue;
@@ -1985,7 +2602,6 @@
                     cEl.setAttribute("r", cellRef);
                     if (fallbackDayStyle) cEl.setAttribute("s", fallbackDayStyle);
 
-                    // Doğru sütun sırasına yerleştir
                     let inserted = false;
                     const currentCells = rowEl.getElementsByTagNameNS(ns, "c");
                     for (let j = 0; j < currentCells.length; j++) {
@@ -2000,7 +2616,6 @@
                     cellMap.set(cellRef, cEl);
                   }
 
-                  // Metin/inlineStr tipini kaldır (sayısal değer yazılacak, stil 's' korunur)
                   const tAttr = cEl.getAttribute("t");
                   if (tAttr && tAttr !== "n") {
                     cEl.removeAttribute("t");
@@ -2015,7 +2630,6 @@
                   }
                   vEl.textContent = String(val);
                 } else if (cEl) {
-                  // Değer 0 ise hücreyi temiz bırak (sıfır kalabalığı oluşmaz, stil korunur)
                   const tAttr = cEl.getAttribute("t");
                   if (tAttr && tAttr !== "n") {
                     cEl.removeAttribute("t");
@@ -2027,7 +2641,6 @@
                 }
               }
 
-              // TOPLAM hücresini güncelle: <f> (=SUM) formülü varsa ASLA dokunma, yalnızca önbellek <v> değerini güncelle
               if (person.totalColIdx !== undefined && person.totalColIdx >= 0) {
                 const totRef = XLSX.utils.encode_cell({ r: person.excelRowIdx, c: person.totalColIdx });
                 const totVal = Math.round(
@@ -2038,7 +2651,6 @@
                 if (totCell) {
                   const fEl = totCell.getElementsByTagNameNS(ns, "f")[0];
                   if (fEl) {
-                    // Formül korunuyor, yalnızca önbellek <v> güncelleniyor
                     let vEl = totCell.getElementsByTagNameNS(ns, "v")[0];
                     if (!vEl) {
                       vEl = sheetDoc.createElementNS(ns, "v");
@@ -2088,7 +2700,6 @@
         }
       }
 
-      // Eski ikili .xls veya .ods dosyaları için SheetJS yedek ihracatı
       if (typeof XLSX === "undefined") {
         alert("Excel dışa aktarma kütüphanesi yüklenemedi.");
         return;
@@ -2344,6 +2955,7 @@
 
           state.signers.sigDate = computeNextMonthFirstDay(state.month, state.year);
           sigDateInput.value = state.signers.sigDate;
+          updateSignerSummaryCapsule();
 
           detectBadgeEl.textContent = detected.sourceLabel;
           detectBadgeEl.classList.remove("hidden");
@@ -2660,11 +3272,11 @@
       const visibleList = getVisiblePersonnel();
       const selectedVisible = visibleList.filter((p) => p.selected);
 
-      fileMeta.textContent = `${state.fileName} — ${selectedVisible.length}/${visibleList.length} personel seçili`;
+      fileMeta.textContent = `${state.fileName} (${selectedVisible.length}/${visibleList.length})`;
       btnPrintAll.disabled = selectedVisible.length === 0;
-      btnPrintAll.textContent = selectedVisible.length > 0
-        ? `🖨️ Yazdır / PDF Kaydet (${selectedVisible.length} Sayfa)`
-        : "🖨️ Personel Seçin";
+      btnPrintAllLabel.textContent = selectedVisible.length > 0
+        ? `Yazdır / PDF (${selectedVisible.length})`
+        : "Personel Seçin";
     }
 
     function updateSidebarPersonItem(person) {
@@ -2779,20 +3391,8 @@
           btnOne.type = "button";
           btnOne.className = "btn-single-print";
           btnOne.title = "Sadece bu personelin cetvelini yazdır / PDF yap";
-          btnOne.textContent = "🖨️";
-          btnOne.addEventListener("click", () => {
-            const monthObj = TURKISH_MONTHS.find((m) => m.num === state.month) || TURKISH_MONTHS[10];
-            document.title = `${person.name} - ${monthObj.name} ${state.year} Fazla Mesai Cetveli`;
-
-            state.restoreSelectionAfterPrint = {
-              mode: "individual",
-              flags: state.personnel.map((p) => p.selected)
-            };
-            state.personnel.forEach((p) => (p.selected = p.id === person.id));
-            renderPreview();
-            updatePrintPageSetup();
-            window.print();
-          });
+          btnOne.innerHTML = SVG_ICONS.printer;
+          btnOne.addEventListener("click", () => printSinglePerson(person));
 
           item.appendChild(chk);
           item.appendChild(info);
@@ -2803,11 +3403,11 @@
         const query = searchInput.value.trim().toLocaleLowerCase("tr-TR");
         const selectedSheets = state.sheets.filter((s) => s.selected);
 
-        fileMeta.textContent = `${state.fileName} — ${selectedSheets.length}/${state.sheets.length} icmal sayfası`;
+        fileMeta.textContent = `${state.fileName} (${selectedSheets.length}/${state.sheets.length} sayfa)`;
         btnPrintAll.disabled = selectedSheets.length === 0;
-        btnPrintAll.textContent = selectedSheets.length > 0
-          ? `🖨️ İcmal Sayfalarını Yazdır (${selectedSheets.length})`
-          : "🖨️ Sayfa Seçin";
+        btnPrintAllLabel.textContent = selectedSheets.length > 0
+          ? `İcmalleri Yazdır (${selectedSheets.length})`
+          : "Sayfa Seçin";
 
         state.sheets.forEach((sheet, idx) => {
           if (query && !sheet.name.toLocaleLowerCase("tr-TR").includes(query)) return;
@@ -2838,7 +3438,7 @@
           const btnOne = document.createElement("button");
           btnOne.type = "button";
           btnOne.className = "btn-single-print";
-          btnOne.textContent = "🖨️";
+          btnOne.innerHTML = SVG_ICONS.printer;
           btnOne.addEventListener("click", () => {
             document.title = `${sheet.name} - Fazla Mesai İcmali`;
             state.restoreSelectionAfterPrint = {
@@ -2861,7 +3461,7 @@
     }
 
     // =========================================================================
-    // ÖNİZLEME OLUŞTURMA (KAĞIT DIŞI ARAÇ ÇUBUĞU + SAF A4 FORM)
+    // ÖNİZLEME OLUŞTURMA (YÜZEN KAĞIT + HAYALET ÜST ROZET + SAF A4 FORM)
     // =========================================================================
     function renderPreview() {
       previewArea.innerHTML = "";
@@ -2870,7 +3470,7 @@
         const toRender = getVisiblePersonnel().filter((p) => p.selected);
         if (toRender.length === 0) {
           previewArea.innerHTML = `
-            <div style="margin:auto; color:#475569; font-size:14.5px; background:#fff; padding:24px 32px; border-radius:12px; border:1px solid #cbd5e1;">
+            <div style="margin:auto; color:#52645F; font-size:13.5px; background:#FFFFFF; padding:24px 32px; border-radius:12px; border:1px solid #D1DBE0; box-shadow: 0 8px 24px rgba(15,26,23,0.06);">
               Yazdırılacak personel bulunamadı veya sol listeden seçim yapılmadı.
             </div>
           `;
@@ -2891,15 +3491,23 @@
           wrapper.id = `person-wrapper-${person.id}`;
           wrapper.className = "person-card-wrapper" + (idx > 0 ? " page-break" : "");
 
-          // Kağıt dışı üst araç çubuğu
-          const screenBar = document.createElement("div");
-          screenBar.className = "card-screen-toolbar no-print";
-          screenBar.innerHTML = `
-            <span class="hint">
-              <strong>${escapeHtml(person.name)}</strong> (${escapeHtml(person.sheetName)}) &bull; ↑/↓ ok tuşlarıyla günler arasında hızla gezebilir veya <strong>Veriyi Sil</strong> ile temizleyebilirsiniz.
+          // Kağıt dışında yüzen minimal başlık ve aksiyon rozetleri
+          const floatingHeader = document.createElement("div");
+          floatingHeader.className = "paper-floating-header no-print";
+          floatingHeader.innerHTML = `
+            <span class="paper-ghost-label">
+              ${SVG_ICONS.doc}
+              <span>Sayfa ${idx + 1}/${toRender.length} &bull; <strong>${escapeHtml(person.name)}</strong> (${escapeHtml(person.sheetName)})</span>
             </span>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button type="button" class="btn-reset-person ${person.isModified ? "" : "hidden"}" data-action="reset-person" data-person-id="${escapeHtml(person.id)}">↩️ Orijinale Döndür</button>
+            <div class="paper-floating-badges">
+              <button type="button" class="floating-mini-badge warn-badge ${person.isModified ? "" : "hidden"}" data-action="reset-person" data-person-id="${escapeHtml(person.id)}" title="Bu personelin tüm saatlerini Excel'deki ilk haline döndür">
+                ${SVG_ICONS.undo}
+                <span>Orijinale Döndür</span>
+              </button>
+              <button type="button" class="floating-mini-badge" data-action="quick-print-person" data-person-id="${escapeHtml(person.id)}" title="Yalnız bu personelin cetvelini PDF olarak kaydet / yazdır">
+                ${SVG_ICONS.printer}
+                <span>Tekli Yazdır</span>
+              </button>
             </div>
           `;
 
@@ -2985,7 +3593,7 @@
             btnClear.dataset.day = String(d);
             btnClear.className = "btn-row-act btn-clear-val" + (hrs === 0 ? " hidden" : "");
             btnClear.title = "Bu günün saat verisini temizle (İzin/Rapor)";
-            btnClear.textContent = "Veriyi Sil";
+            btnClear.innerHTML = `${SVG_ICONS.close}<span>Temizle</span>`;
 
             actWrap.appendChild(btnClear);
             tdSign.appendChild(actWrap);
@@ -3032,7 +3640,7 @@
           page.appendChild(table);
           page.appendChild(sigSection);
 
-          wrapper.appendChild(screenBar);
+          wrapper.appendChild(floatingHeader);
           wrapper.appendChild(page);
           frag.appendChild(wrapper);
         });
@@ -3043,7 +3651,7 @@
         const selectedSheets = state.sheets.filter((s) => s.selected);
         if (selectedSheets.length === 0) {
           previewArea.innerHTML = `
-            <div style="margin:auto; color:#475569; font-size:14.5px; background:#fff; padding:24px 32px; border-radius:12px; border:1px solid #cbd5e1;">
+            <div style="margin:auto; color:#52645F; font-size:13.5px; background:#FFFFFF; padding:24px 32px; border-radius:12px; border:1px solid #D1DBE0; box-shadow: 0 8px 24px rgba(15,26,23,0.06);">
               Sol listeden yazdırılacak icmal sayfası seçin.
             </div>
           `;
