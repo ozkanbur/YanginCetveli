@@ -8,31 +8,36 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:#f4f6f8;color:#1b2430}
-main{max-width:1100px;margin:0 auto;padding:16px}
+main{max-width:1150px;margin:0 auto;padding:16px}
 h1{font-size:20px;margin:4px 0 12px}
 #drop{border:2px dashed #7b8da3;border-radius:12px;background:#fff;padding:28px 16px;text-align:center;cursor:pointer}
 #drop.over{background:#e8f1ff;border-color:#2f6fed}
 #drop small{display:block;color:#5d6b7c;margin-top:6px}
 .card{background:#fff;border-radius:12px;padding:14px;margin-top:14px;box-shadow:0 1px 3px #0001}
 .notes div{padding:4px 0}.ok::before{content:"✓ ";color:#15803d;font-weight:700}.warn::before{content:"⚠ ";color:#b45309;font-weight:700}
-.warn{color:#7c4a03}
+.warn{color:#7c4a03}.t{color:#5d6b7c;font-size:13px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-select,input[type=number],input[type=search],button{font:inherit;padding:7px 10px;border:1px solid #b6c1cd;border-radius:8px;background:#fff}
+.f{display:flex;flex-direction:column;gap:3px;flex:1;min-width:200px}.f label{font-size:13px;color:#5d6b7c}
+select,input[type=number],input[type=text],input[type=search],button{font:inherit;padding:7px 10px;border:1px solid #b6c1cd;border-radius:8px;background:#fff}
 button{background:#1f4fd8;color:#fff;border-color:#1f4fd8;cursor:pointer}button.sec{background:#fff;color:#1f4fd8}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}}
 .person{display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #eef1f4}
-.person .n{flex:1;cursor:pointer}.person .n:hover{text-decoration:underline}.person .t{color:#5d6b7c;font-size:13px}
+.person .n{flex:1;cursor:pointer}.person .n:hover{text-decoration:underline}.person.cur{background:#eef4ff}
 .gh{font-weight:700;margin:10px 0 4px;display:flex;gap:8px;align-items:center}
 .sheet{font-family:"Times New Roman",serif;font-size:13px;color:#000;background:#fff}
 .sheet table{width:100%;border-collapse:collapse}
 .sheet td,.sheet th{border:1px solid #000;padding:2px 6px}
-.sheet .c{text-align:center}.sheet .b{font-weight:700}
-.sheet td.g{width:42%}.sheet tr.we td{background:#f2f2f2}
-.sheet .foot{display:flex;justify-content:flex-end;padding:6px 0 0}.sheet .foot div{width:42%;text-align:center;font-weight:700}
+.sheet .c{text-align:center}.sheet .b{font-weight:700}.sheet tr.we td{background:#f2f2f2}
+.sheet input{width:64px;text-align:center;font:inherit;padding:1px 2px;border:1px solid #9aa7b5;border-radius:4px}
+.sheet .ed input{background:#fff3b0}
+.sheet td.nx{border:none;width:28px;padding:0 0 0 4px}
+.sheet button.x{padding:0 6px;background:#fff;color:#c0262d;border-color:#e3b3b5;font-size:12px}
+.foot{display:flex;padding-top:14px}.foot.r{justify-content:flex-end}.foot.m{justify-content:center;padding-top:22px}
+.foot div{min-width:230px;text-align:center;line-height:1.5}
 #printArea{display:none}
 @page{size:A4 portrait;margin:12mm}
-@media print{body{background:#fff}main{display:none}#printArea{display:block}.sheet{break-after:page;page-break-after:always}.sheet:last-child{break-after:auto}.sheet tr.we td{background:none}}
+@media print{body{background:#fff}main{display:none}#printArea{display:block}.sheet{break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}.sheet tr.we td{background:none}}
 </style>
 </head>
 <body>
@@ -45,10 +50,20 @@ button{background:#1f4fd8;color:#fff;border-color:#1f4fd8;cursor:pointer}button.
  <div class="card"><div class="row"><b>Ait olduğu ay / yıl:</b>
   <select id="ay"></select><input id="yil" type="number" min="2000" max="2100" style="width:90px"><span id="kaynak" class="t"></span></div>
   <div class="notes" id="notes" style="margin-top:8px"></div></div>
+ <div class="card"><b>İmza bölümü</b> <span class="t">(elle yazılır; bu tarayıcıda hatırlanır)</span>
+  <div class="row" style="margin-top:8px">
+   <div class="f"><label>UYGUNDUR – uygun bulan teknik personel (ad soyad)</label><input id="uyg" type="text"></div>
+   <div class="f"><label>ONAYLAYAN – amirin adı soyadı</label><input id="onayAd" type="text"></div>
+   <div class="f"><label>ONAYLAYAN – amirin ünvanı</label><input id="onayUnvan" type="text"></div>
+  </div>
+  <div class="t" style="margin-top:6px">İmzaların üstündeki tarih otomatik: <b id="tarih"></b> (ilgili aydan sonraki ayın ilk günü).</div></div>
  <div class="grid">
-  <div class="card"><div class="row"><input id="ara" type="search" placeholder="İsim ara…" style="flex:1">
+  <div class="card"><div class="row"><input id="ara" type="search" placeholder="İsim ara…" style="flex:1;min-width:120px">
    <button id="pr">Seçilenleri yazdır / PDF</button></div><div id="list"></div></div>
-  <div class="card"><div id="prev" class="sheet"><i>Önizleme için bir ada tıklayın.</i></div></div>
+  <div class="card"><div id="prevHead" class="row" style="margin-bottom:8px" hidden>
+    <span class="t" style="flex:1">Saat kutularını düzenleyebilir, ✕ ile günün saatini silebilirsiniz. Değişiklikler yazdırmaya yansır.</span>
+    <button id="reset" class="sec">Bu kişiyi orijinale döndür</button></div>
+   <div id="prev" class="sheet"><i>Önizleme için bir ada tıklayın.</i></div></div>
  </div>
 </div>
 </main>
@@ -59,19 +74,23 @@ const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartes
 const up=s=>String(s==null?'':s).toLocaleUpperCase('tr-TR');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
-let S={groups:[],M:0,Y:2026,src:'',picked:new Set(),file:''};
+let S={groups:[],M:0,Y:2026,src:'',picked:new Set(),file:'',cur:null};
 
-// Başlıktan / metinden ay ve yıl bulma
+// ---- Ay / yıl bulma
 function findMonth(t){const u=up(t);const h=AY.map((a,i)=>u.includes(up(a))?i:-1).filter(i=>i>=0);return h.length===1?h[0]:-1}
 function findYear(t){const m=String(t||'').match(/(?<!\d)(20\d{2})(?!\d)/);return m?+m[1]:0}
+const dim=()=>new Date(S.Y,S.M+1,0).getDate();
+const topOf=p=>Object.keys(p.saat).reduce((a,d)=>a+(+d<=dim()?p.saat[d]:0),0);
+const nextFirst=()=>{const d=new Date(S.Y,S.M+1,1),z=n=>String(n).padStart(2,'0');return `${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()}`};
 
+// ---- Sayfa okuma
 function parseSheet(ws,label){
   const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
   const merges=ws['!merges']||[];
   let title='';
   for(let r=0;r<5&&!title;r++)for(const v of rows[r]||[])if(typeof v==='string'&&up(v).includes('FAZLA')){title=v;break}
   const hr=rows.findIndex(r=>r&&r.some(v=>up(v).includes('ADI SOYADI')));
-  if(hr<0)return {label,title,people:[],err:'“ADI SOYADI” başlık satırı bulunamadı'};
+  if(hr<0)return {label,title,people:[],bad:[],bands:{},maxDay:0,err:'“ADI SOYADI” başlık satırı bulunamadı'};
   const nc=rows[hr].findIndex(v=>up(v).includes('ADI SOYADI'));
   const dayCol={};rows[hr].forEach((v,c)=>{if(c>nc&&Number.isInteger(v)&&v>=1&&v<=31)dayCol[v]=c});
   const band=d=>{const c=dayCol[d],r=hr-1;let v=(rows[r]||[])[c];
@@ -84,7 +103,7 @@ function parseSheet(ws,label){
     const saat={};let top=0;
     for(const d in dayCol){const v=R[dayCol[d]];if(v==null||v==='')continue;
       if(typeof v==='number'){if(v){saat[d]=v;top+=v}}else bad.push(ad.trim()+' – '+d+'. gün: “'+v+'”')}
-    if(top>0)people.push({ad:ad.trim(),unvan:String(R[nc+1]||'').trim(),saat,top});
+    if(top>0)people.push({ad:ad.trim(),unvan:String(R[nc+1]||'').trim(),saat,orig:{...saat}});
   }
   return {label,title,people,maxDay:Math.max(...Object.keys(dayCol).map(Number)),bands,bad};
 }
@@ -92,69 +111,80 @@ function parseSheet(ws,label){
 async function load(f){
   const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
   const pick=k=>wb.SheetNames.find(n=>up(n).trim().startsWith(k));
-  const defs=[['MEMUR','Memurlar'],['ORMANCI','Ormancılar (O.M.M.)']];
-  S.groups=[];S.file=f.name;
-  for(const [k,l] of defs){const n=pick(k);if(n)S.groups.push(parseSheet(wb.Sheets[n],l))}
+  S.groups=[];S.file=f.name;S.cur=null;
+  for(const [k,l] of [['MEMUR','Memurlar'],['ORMANCI','Ormancılar (O.M.M.)']]){const n=pick(k);if(n)S.groups.push(parseSheet(wb.Sheets[n],l))}
   if(!S.groups.length){alert('“Memurlar” veya “Ormancılar” sayfası bulunamadı.');return}
-  // Ay/yıl kararı: 1) sayfa başlıkları  2) dosya adı  3) elle
   const t=S.groups.map(g=>({m:findMonth(g.title),y:findYear(g.title)}));
   const ok=t.find(x=>x.m>=0&&x.y);
   if(ok){S.M=ok.m;S.Y=ok.y;S.src='sayfa başlığından okundu'}
   else{const m=findMonth(f.name);S.M=m>=0?m:new Date().getMonth();
     S.Y=findYear(f.name)||new Date(f.lastModified).getFullYear();
     S.src=m>=0?'dosya adından tahmin edildi – lütfen doğrulayın':'bulunamadı – lütfen elle seçin'}
-  S.titleDiff=t.filter(x=>x.m>=0&&x.y).some(x=>x.m!==ok.m||x.y!==ok.y);
+  S.titleDiff=!!ok&&t.filter(x=>x.m>=0&&x.y).some(x=>x.m!==ok.m||x.y!==ok.y);
   S.picked=new Set(S.groups.flatMap((g,gi)=>g.people.map((_,i)=>gi+'_'+i)));
-  $('out').hidden=false;$('ay').value=S.M;$('yil').value=S.Y;refresh();$('prev').innerHTML='<i>Önizleme için bir ada tıklayın.</i>';
+  $('out').hidden=false;$('ay').value=S.M;$('yil').value=S.Y;
+  $('prev').innerHTML='<i>Önizleme için bir ada tıklayın.</i>';$('prevHead').hidden=true;
+  refresh();
 }
 
 function refresh(){
-  $('kaynak').textContent='('+S.src+')';
-  const dim=new Date(S.Y,S.M+1,0).getDate(),n=[];
+  $('kaynak').textContent='('+S.src+')';$('tarih').textContent=nextFirst();
+  const d=dim(),n=[];
   const add=(c,t)=>n.push(`<div class="${c}">${t}</div>`);
   S.groups.forEach(g=>{
     if(g.err)return add('warn',g.label+': '+g.err);
     add('ok',`${g.label}: ${g.people.length} kişi, ${g.maxDay} günlük tablo`);
-    if(g.maxDay!==dim)add('warn',`${g.label}: tabloda ${g.maxDay} gün var, ${AY[S.M]} ${S.Y} ayı ${dim} gün çıkar – ay/yıl yanlış olabilir`);
-    const mis=[];for(let d=1;d<=g.maxDay&&d<=dim;d++){const we=[0,6].includes(new Date(S.Y,S.M,d).getDay());
-      const b=g.bands[d]||'';if(b&&(b.includes('09')!==we))mis.push(d)}
-    if(mis.length)add('warn',`${g.label}: saat bandı (09:00/17:00) ile takvim hafta sonu/hafta içi uyuşmuyor: ${mis.join(', ')}. Resmî tatil değilse başlığı kontrol edin.`);
+    if(g.maxDay!==d)add('warn',`${g.label}: tabloda ${g.maxDay} gün var, ${AY[S.M]} ${S.Y} ayı ${d} gün çıkar – ay/yıl yanlış olabilir`);
+    const mis=[];for(let k=1;k<=g.maxDay&&k<=d;k++){const we=[0,6].includes(new Date(S.Y,S.M,k).getDay());
+      const b=g.bands[k]||'';if(b&&(b.includes('09')!==we))mis.push(k)}
+    if(mis.length)add('warn',`${g.label}: saat bandı (09:00/17:00) ile takvim uyuşmuyor: ${mis.join(', ')}. Resmî tatil değilse başlığı kontrol edin.`);
     g.bad.forEach(b=>add('warn',esc(g.label+': sayı olmayan değer: '+b)));
   });
   if(S.titleDiff)add('warn','Sayfa başlıklarındaki ay/yıl birbirinden farklı.');
   $('notes').innerHTML=n.join('');
-  renderList();
+  renderList();renderPrev();
 }
 
+const edited=p=>JSON.stringify(p.saat)!==JSON.stringify(p.orig);
 function renderList(){
   const q=up($('ara').value.trim());let h='';
   S.groups.forEach((g,gi)=>{
     const idx=g.people.map((p,i)=>i).filter(i=>up(g.people[i].ad).includes(q));
     if(!idx.length)return;
     h+=`<div class="gh"><input type="checkbox" data-g="${gi}" ${idx.every(i=>S.picked.has(gi+'_'+i))?'checked':''}>${g.label} (${idx.length})</div>`;
-    idx.forEach(i=>{const p=g.people[i];
-      h+=`<div class="person"><input type="checkbox" data-k="${gi}_${i}" ${S.picked.has(gi+'_'+i)?'checked':''}>
-      <span class="n" data-v="${gi}_${i}">${esc(p.ad)}<div class="t">${esc(p.unvan)}</div></span><b>${p.top} sa</b></div>`});
+    idx.forEach(i=>{const p=g.people[i],k=gi+'_'+i;
+      h+=`<div class="person ${S.cur===k?'cur':''}"><input type="checkbox" data-k="${k}" ${S.picked.has(k)?'checked':''}>
+      <span class="n" data-v="${k}">${esc(p.ad)}${edited(p)?' <span title="Düzenlendi">✎</span>':''}<div class="t">${esc(p.unvan)}</div></span><b>${topOf(p)} sa</b></div>`});
   });
   $('list').innerHTML=h||'<i>Kayıt yok.</i>';
 }
 
-function sheetHTML(p){
-  const dim=new Date(S.Y,S.M+1,0).getDate();let rows='',top=0;
-  for(let d=1;d<=dim;d++){const dt=new Date(S.Y,S.M,d),v=p.saat[d]||'';top+=v||0;
-    rows+=`<tr class="${[0,6].includes(dt.getDay())?'we':''}"><td>${d} ${AY[S.M]} ${S.Y} ${GUN[dt.getDay()]}</td><td class="c">${v}</td><td></td></tr>`}
-  const extra=Object.keys(p.saat).filter(d=>d>dim).length?'<tr><td colspan="3" class="c b" style="color:#b00">UYARI: ayın gün sayısından fazla güne saat girilmiş!</td></tr>':'';
+// ---- Cetvel (edit=true: önizleme, edit=false: yazdırma)
+function sheetHTML(p,edit){
+  const D=dim();let rows='',top=0;
+  for(let d=1;d<=D;d++){const dt=new Date(S.Y,S.M,d),v=p.saat[d]||'';top+=v||0;
+    const ch=(p.orig[d]||'')!==(v||'');
+    const cell=edit?`<input type="number" min="0" max="24" step="0.5" data-d="${d}" value="${v}">`:v;
+    rows+=`<tr class="${[0,6].includes(dt.getDay())?'we':''} ${edit&&ch?'ed':''}"><td>${d} ${AY[S.M]} ${S.Y} ${GUN[dt.getDay()]}</td><td class="c">${cell}</td><td></td>${edit?`<td class="nx">${v?`<button class="x" data-x="${d}" title="Bu günün saatini sil">✕</button>`:''}</td>`:''}</tr>`}
+  const extra=Object.keys(p.saat).some(d=>+d>D)?`<tr><td colspan="3" class="c b" style="color:#b00">UYARI: ayın gün sayısından fazla güne saat girilmiş!</td></tr>`:'';
+  const nb=s=>s?esc(s):'&nbsp;';
   return `<div class="sheet"><table>
   <tr><td colspan="3" class="c b">ORMAN YANGINLARIYLA MÜCADELE KAPSAMINDA YAPILAN FAZLA ÇALIŞMA CETVELİ</td></tr>
   <tr><td>Personelin Adı Soyadı</td><td colspan="2" class="c">${esc(p.ad)}</td></tr>
   <tr><td>Görev Unvanı</td><td colspan="2" class="c">${esc(p.unvan)}</td></tr>
   <tr><td>Ait olduğu Ay / Yıl</td><td colspan="2" class="c">${AY[S.M]} ${S.Y}</td></tr>
   <tr><th>Çalışılan Günler</th><th>Fazla Çalışılan Süre</th><th>Personelin İmzası</th></tr>
-  ${rows}<tr><td class="b" style="text-align:right">TOPLAM</td><td class="c b">${top}</td><td></td></tr>${extra}</table>
-  <div class="foot"><div>UYGUNDUR</div></div><div class="foot" style="padding-top:36px"><div>ONAYLANAN</div></div></div>`;
+  ${rows}<tr><td class="b" style="text-align:right">TOPLAM</td><td class="c b" id="tot">${top}</td><td></td></tr>${extra}</table>
+  <div class="foot r"><div>${nextFirst()}<br><b>UYGUNDUR</b><br>${nb($('uyg').value.trim())}</div></div>
+  <div class="foot m"><div>${nextFirst()}<br><b>ONAYLAYAN</b><br>${nb($('onayAd').value.trim())}<br>${nb($('onayUnvan').value.trim())}</div></div></div>`;
+}
+function renderPrev(){
+  const c=S.cur;if(!c){return}
+  const [g,i]=c.split('_');const p=S.groups[g]&&S.groups[g].people[i];if(!p){S.cur=null;return}
+  $('prevHead').hidden=false;$('prev').innerHTML=sheetHTML(p,true);
 }
 
-// Olaylar
+// ---- Olaylar
 const drop=$('drop');
 drop.onclick=()=>$('file').click();
 $('file').onchange=e=>e.target.files[0]&&load(e.target.files[0]);
@@ -165,15 +195,35 @@ $('ay').innerHTML=AY.map((a,i)=>`<option value="${i}">${a}</option>`).join('');
 $('ay').onchange=()=>{S.M=+$('ay').value;S.src='elle seçildi';refresh()};
 $('yil').onchange=()=>{S.Y=+$('yil').value;S.src='elle seçildi';refresh()};
 $('ara').oninput=renderList;
+
+// imza alanları: hatırla + önizlemeyi yenile
+['uyg','onayAd','onayUnvan'].forEach(id=>{
+  try{$(id).value=localStorage.getItem('yfm_'+id)||''}catch(e){}
+  $(id).addEventListener('input',()=>{try{localStorage.setItem('yfm_'+id,$(id).value)}catch(e){}renderPrev()});
+});
+
 $('list').addEventListener('click',e=>{
   const t=e.target;
   if(t.dataset.k){t.checked?S.picked.add(t.dataset.k):S.picked.delete(t.dataset.k);renderList()}
   else if(t.dataset.g){S.groups[t.dataset.g].people.forEach((_,i)=>{const k=t.dataset.g+'_'+i;t.checked?S.picked.add(k):S.picked.delete(k)});renderList()}
-  else{const s=t.closest('[data-v]');if(s){const[g,i]=s.dataset.v.split('_');$('prev').outerHTML='';
-    const c=document.createElement('div');c.id='prev';c.innerHTML=sheetHTML(S.groups[g].people[i]);document.querySelector('.grid .card:last-child').replaceChildren(c)}}
+  else{const s=t.closest('[data-v]');if(s){S.cur=s.dataset.v;renderPrev();renderList()}}
 });
+const curP=()=>{const [g,i]=S.cur.split('_');return S.groups[g].people[i]};
+$('prev').addEventListener('input',e=>{
+  const d=e.target.dataset.d;if(!d||!S.cur)return;
+  const p=curP(),v=parseFloat(e.target.value);
+  if(isFinite(v)&&v>0)p.saat[d]=Math.min(v,24);else delete p.saat[d];
+  const row=e.target.closest('tr');row.classList.toggle('ed',(p.orig[d]||'')!==(p.saat[d]||''));
+  $('tot').textContent=topOf(p);
+});
+$('prev').addEventListener('change',()=>{if(S.cur){renderPrev();renderList()}});
+$('prev').addEventListener('click',e=>{
+  const x=e.target.closest('[data-x]');if(!x||!S.cur)return;
+  delete curP().saat[x.dataset.x];renderPrev();renderList();
+});
+$('reset').onclick=()=>{if(!S.cur)return;const p=curP();p.saat={...p.orig};renderPrev();renderList()};
 $('pr').onclick=()=>{
-  let h='';S.groups.forEach((g,gi)=>g.people.forEach((p,i)=>{if(S.picked.has(gi+'_'+i))h+=sheetHTML(p)}));
+  let h='';S.groups.forEach((g,gi)=>g.people.forEach((p,i)=>{if(S.picked.has(gi+'_'+i))h+=sheetHTML(p,false)}));
   if(!h)return alert('Yazdırmak için en az bir kişi seçin.');
   $('printArea').innerHTML=h;window.print();
 };
