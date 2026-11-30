@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yangın Fazla Mesai & Toplu Cetvel Yazdırıcı</title>
+  <title>Özkan KANBUR — Türk Mühendisliğinin Dijital Gücü | Fazla Mesai Cetvel Yazdırıcı</title>
   <!-- SheetJS (Birincil + Yedek CDN) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
@@ -27,7 +27,6 @@
       --primary-hover: #1d4ed8;
       --success: #059669;
       --success-hover: #047857;
-      --danger: #dc2626;
       --warning-bg: #fef3c7;
       --warning-border: #f59e0b;
       --warning-text: #92400e;
@@ -59,27 +58,32 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       border-bottom: 1px solid #0f172a;
       z-index: 25;
     }
 
     .brand {
       display: flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
-      font-size: 14px;
-      padding-right: 10px;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.2;
+      padding-right: 12px;
       border-right: 1px solid var(--bg-panel-light);
     }
 
-    .brand span.badge {
-      background: var(--success);
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 4px;
+    .brand-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
       font-weight: 600;
+      color: #38bdf8;
+      margin-top: 1px;
     }
 
     .controls {
@@ -197,7 +201,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       font-size: 12px;
       z-index: 20;
     }
@@ -205,7 +209,7 @@
     .signer-field {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       padding: 4px 8px;
@@ -216,6 +220,7 @@
       font-weight: 700;
       color: #334155;
       white-space: nowrap;
+      font-size: 11.5px;
     }
 
     .signer-field input {
@@ -225,7 +230,7 @@
       font-size: 12px;
       color: #0f172a;
       background: #f8fafc;
-      min-width: 155px;
+      width: 145px;
     }
 
     .signer-field input:focus {
@@ -235,8 +240,7 @@
     }
 
     .signer-field input.date-input {
-      min-width: 96px;
-      width: 96px;
+      width: 92px;
       text-align: center;
       font-weight: 700;
       color: #1e40af;
@@ -654,7 +658,7 @@
       background: #eff6ff;
     }
 
-    /* Satır İçi Ekran Aksiyon Butonları (0 Yap / Satırı Sil) */
+    /* Satır İçi Ekran Aksiyon Butonu (Yalnız Veriyi Sil) */
     .row-actions {
       position: absolute;
       right: 4px;
@@ -665,13 +669,13 @@
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     }
 
-    .person-day-row:hover .row-actions,
+    .person-day-row.has-data:hover .row-actions,
     .person-day-row.has-data .row-actions {
       display: inline-flex;
     }
 
     .btn-row-act {
-      padding: 0 5px;
+      padding: 0 6px;
       height: 15px;
       font-size: 10px;
       line-height: 14px;
@@ -688,15 +692,6 @@
       background: #fde68a;
     }
 
-    .btn-del-row {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fca5a5;
-    }
-    .btn-del-row:hover {
-      background: #fecaca;
-    }
-
     .person-total-row td {
       font-family: Calibri, Arial, sans-serif;
       font-size: 10.2pt;
@@ -708,18 +703,18 @@
     }
 
     /* ============================================================
-       İMZA VE ONAY BÖLÜMÜ (İSTENEN ÖZEL YERLEŞİM)
-       1) En alt kısmın bir üstünde SAĞ TARAFTA: Tarih + UYGUNDUR + Teknik Personel Adı
+       İMZA VE ONAY BÖLÜMÜ (BOŞLUKSUZ ALT ALTA HİZALI)
+       1) En alt kısmın bir üstünde SAĞ TARAFTA: Tarih + UYGUNDUR + Teknik Personel Adı + Teknik Personel Ünvanı
        2) En altta ORTADA: Tarih + ONAYLAYAN + Amir Adı + Amir Ünvanı
        ============================================================ */
     .signature-section {
-      margin-top: 8pt;
+      margin-top: 10pt;
       font-family: "Times New Roman", Times, serif;
       font-size: 10.5pt;
       color: #000;
       display: flex;
       flex-direction: column;
-      gap: 8pt;
+      gap: 12pt;
       padding: 0 6pt;
     }
 
@@ -730,8 +725,9 @@
     }
 
     .uygundur-box {
-      width: 44%;
+      width: 46%;
       text-align: center;
+      line-height: 1.2;
     }
 
     .onaylayan-wrapper {
@@ -741,33 +737,34 @@
     }
 
     .onaylayan-box {
-      width: 56%;
+      width: 58%;
       text-align: center;
+      line-height: 1.2;
     }
 
     .sig-date {
       font-size: 10pt;
       font-weight: 400;
-      margin-bottom: 1pt;
+      margin: 0;
     }
 
     .sig-heading {
       font-weight: 700;
       font-size: 10.5pt;
       letter-spacing: 0.3px;
-      margin-bottom: 22pt; /* Islak imza boşluğu */
+      margin: 0;
     }
 
     .sig-name {
       font-weight: 700;
       font-size: 10.5pt;
-      min-height: 13pt;
+      margin: 0;
     }
 
     .sig-title {
       font-weight: 400;
       font-size: 10pt;
-      min-height: 12pt;
+      margin: 0;
     }
 
     .sig-placeholder-hint {
@@ -955,8 +952,8 @@
   <!-- Üst Kontrol Paneli -->
   <header class="topbar">
     <div class="brand">
-      <span>🔥 Fazla Mesai Cetvel Yazdırıcı</span>
-      <span class="badge">Akıllı Düzenleyici</span>
+      <div class="brand-title">Özkan KANBUR</div>
+      <div class="brand-subtitle">Türk Mühendisliğinin Dijital Gücü</div>
     </div>
 
     <div class="controls">
@@ -1009,18 +1006,23 @@
   <!-- Manuel İmza & Onay Bilgileri Çubuğu -->
   <section class="signers-bar" id="signersBar">
     <div class="signer-field" title="İlgili aydan bir sonraki ayın ilk günü otomatik hesaplanır, dilerseniz değiştirebilirsiniz">
-      <label for="sigDateInput">📅 İmza Tarihi (Sonraki Ayın 1'i):</label>
+      <label for="sigDateInput">📅 İmza Tarihi:</label>
       <input type="text" id="sigDateInput" class="date-input" placeholder="01.12.2026" />
     </div>
 
     <div class="signer-field">
-      <label for="uygundurNameInput">✍️ Uygun Bulan Teknik Personel:</label>
-      <input type="text" id="uygundurNameInput" placeholder="Adı Soyadı (Manuel giriniz)" />
+      <label for="uygundurNameInput">✍️ Teknik Personel Adı:</label>
+      <input type="text" id="uygundurNameInput" placeholder="Adı Soyadı" />
+    </div>
+
+    <div class="signer-field">
+      <label for="uygundurTitleInput">🏷️ Teknik Personel Ünvanı:</label>
+      <input type="text" id="uygundurTitleInput" placeholder="Örn: Orman End. Müh." />
     </div>
 
     <div class="signer-field">
       <label for="onaylayanNameInput">🖋️ Onaylayan Amir Adı:</label>
-      <input type="text" id="onaylayanNameInput" placeholder="Adı Soyadı (Manuel giriniz)" />
+      <input type="text" id="onaylayanNameInput" placeholder="Adı Soyadı" />
     </div>
 
     <div class="signer-field">
@@ -1062,7 +1064,7 @@
         <div class="dropzone-icon">📑</div>
         <h2>Yangın Fazla Mesai Excel Dosyasını Sürükleyip Bırakın</h2>
         <p>
-          <strong>Kasım Yangın.xlsx</strong> gibi icmal dosyalarını bıraktığınızda sistem; sayfa üst başlıklarından, tarih sütunlarından ve dosya adından <strong>Ay / Yıl</strong> bilgisini otomatik tespit eder. İzin/rapor durumlarında önizleme üzerinden gün saatlerini değiştirebilir, veri içeren satırları silebilir ve sıfır (0) görünmeden tek seferde yazdırıp PDF olarak kaydedebilirsiniz.
+          <strong>Kasım Yangın.xlsx</strong> gibi icmal dosyalarını bıraktığınızda sistem; sayfa üst başlıklarından, tarih sütunlarından ve dosya adından <strong>Ay / Yıl</strong> bilgisini otomatik tespit eder. İzin/rapor durumlarında önizleme üzerinden gün saatlerini değiştirebilir, veri içeren satırlardaki veriyi temizleyebilir ve sıfır (0) görünmeden tek seferde yazdırıp PDF olarak kaydedebilirsiniz.
         </p>
         <div class="formats">.XLSX &bull; .XLS &bull; .XLSM &bull; .ODS</div>
       </div>
@@ -1095,7 +1097,7 @@
       "Cumartesi"
     ];
 
-    const STORAGE_KEY = "yangin_mesai_signers_v2";
+    const STORAGE_KEY = "yangin_mesai_signers_v3";
 
     const state = {
       fileName: "",
@@ -1108,6 +1110,7 @@
       signers: {
         sigDate: "",
         uygundurName: "",
+        uygundurTitle: "",
         onaylayanName: "",
         onaylayanTitle: ""
       },
@@ -1137,6 +1140,7 @@
 
     const sigDateInput = document.getElementById("sigDateInput");
     const uygundurNameInput = document.getElementById("uygundurNameInput");
+    const uygundurTitleInput = document.getElementById("uygundurTitleInput");
     const onaylayanNameInput = document.getElementById("onaylayanNameInput");
     const onaylayanTitleInput = document.getElementById("onaylayanTitleInput");
 
@@ -1165,11 +1169,13 @@
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
         if (saved.uygundurName) state.signers.uygundurName = saved.uygundurName;
+        if (saved.uygundurTitle) state.signers.uygundurTitle = saved.uygundurTitle;
         if (saved.onaylayanName) state.signers.onaylayanName = saved.onaylayanName;
         if (saved.onaylayanTitle) state.signers.onaylayanTitle = saved.onaylayanTitle;
       } catch (_) {}
 
       uygundurNameInput.value = state.signers.uygundurName;
+      uygundurTitleInput.value = state.signers.uygundurTitle;
       onaylayanNameInput.value = state.signers.onaylayanName;
       onaylayanTitleInput.value = state.signers.onaylayanTitle;
 
@@ -1183,6 +1189,7 @@
           STORAGE_KEY,
           JSON.stringify({
             uygundurName: state.signers.uygundurName,
+            uygundurTitle: state.signers.uygundurTitle,
             onaylayanName: state.signers.onaylayanName,
             onaylayanTitle: state.signers.onaylayanTitle
           })
@@ -1202,6 +1209,12 @@
       updateAllSignatureBlocks();
     });
 
+    uygundurTitleInput.addEventListener("input", () => {
+      state.signers.uygundurTitle = uygundurTitleInput.value;
+      saveSignersToStorage();
+      updateAllSignatureBlocks();
+    });
+
     onaylayanNameInput.addEventListener("input", () => {
       state.signers.onaylayanName = onaylayanNameInput.value;
       saveSignersToStorage();
@@ -1217,6 +1230,7 @@
     function updateAllSignatureBlocks() {
       const dateStr = state.signers.sigDate.trim() || computeNextMonthFirstDay(state.month, state.year);
       const uygAd = state.signers.uygundurName.trim();
+      const uygUnvan = state.signers.uygundurTitle.trim();
       const onayAd = state.signers.onaylayanName.trim();
       const onayUnvan = state.signers.onaylayanTitle.trim();
 
@@ -1230,6 +1244,16 @@
           el.classList.remove("sig-placeholder-hint");
         } else {
           el.textContent = "(Teknik personel adı giriniz)";
+          el.classList.add("sig-placeholder-hint");
+        }
+      });
+
+      document.querySelectorAll(".js-uygundur-title").forEach((el) => {
+        if (uygUnvan) {
+          el.textContent = uygUnvan;
+          el.classList.remove("sig-placeholder-hint");
+        } else {
+          el.textContent = "(Teknik personel ünvanı giriniz)";
           el.classList.add("sig-placeholder-hint");
         }
       });
@@ -1753,7 +1777,6 @@
           title: rawTitle || (sheetName === "Ormancılar" ? "O.M.M." : "Memur"),
           originalDailyHours: { ...dailyHours },
           dailyHours: { ...dailyHours },
-          deletedDays: new Set(),
           daySum,
           sheetTotal: sheetTotal || daySum,
           hasManualTotalOnly,
@@ -1782,14 +1805,12 @@
       });
     }
 
-    // Personel toplam saatini aktif (silinmemiş) günlere göre yeniden hesapla
+    // Personel toplam saatini tüm günlere göre yeniden hesapla
     function recalculatePersonTotal(person) {
       const daysInMonth = new Date(state.year, state.month, 0).getDate();
       let sum = 0;
       for (let d = 1; d <= daysInMonth; d++) {
-        if (!person.deletedDays.has(d)) {
-          sum += Number(person.dailyHours[d]) || 0;
-        }
+        sum += Number(person.dailyHours[d]) || 0;
       }
       person.daySum = sum;
       if (sum > 0) {
@@ -2003,7 +2024,7 @@
           screenBar.className = "card-screen-toolbar no-print";
           screenBar.innerHTML = `
             <span class="hint">
-              <strong>${escapeHtml(person.name)}</strong> (${escapeHtml(person.sheetName)}) &bull; Süre hücresine tıklayarak saati değiştirebilir, satırdaki butonlarla veriyi sıfırlayabilir veya satırı silebilirsiniz.
+              <strong>${escapeHtml(person.name)}</strong> (${escapeHtml(person.sheetName)}) &bull; Süre hücresine tıklayarak saati değiştirebilir veya veri olan satırda <strong>Veriyi Sil</strong> butonuyla temizleyebilirsiniz.
             </span>
             <div style="display:flex; gap:6px; align-items:center;">
               <button type="button" class="btn-reset-person ${person.isModified ? "" : "hidden"}" data-action="reset-person">↩️ Orijinale Döndür</button>
@@ -2012,7 +2033,6 @@
 
           screenBar.querySelector('[data-action="reset-person"]').addEventListener("click", () => {
             person.dailyHours = { ...person.originalDailyHours };
-            person.deletedDays.clear();
             person.isModified = false;
             recalculatePersonTotal(person);
             renderSidebar();
@@ -2052,8 +2072,6 @@
           const tbody = document.createElement("tbody");
 
           for (let d = 1; d <= daysInMonth; d++) {
-            if (person.deletedDays.has(d)) continue;
-
             const dt = new Date(state.year, state.month - 1, d);
             const dayOfWeek = dt.getDay();
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
@@ -2112,7 +2130,7 @@
 
             tdHour.appendChild(inp);
 
-            // İmza hücresi + Satır Aksiyonları (Veriyi 0 Yap / Satırı Sil)
+            // İmza hücresi + Yalnız "Veriyi Sil" Butonu (Satır silme kesinlikle yok)
             const tdSign = document.createElement("td");
             const actWrap = document.createElement("div");
             actWrap.className = "row-actions no-print";
@@ -2130,21 +2148,7 @@
               renderPreview();
             });
 
-            const btnDelRow = document.createElement("button");
-            btnDelRow.type = "button";
-            btnDelRow.className = "btn-row-act btn-del-row";
-            btnDelRow.title = "Bu satırı tablodan tamamen kaldır";
-            btnDelRow.textContent = "Satırı Sil";
-            btnDelRow.addEventListener("click", () => {
-              person.deletedDays.add(d);
-              person.isModified = true;
-              recalculatePersonTotal(person);
-              renderSidebar();
-              renderPreview();
-            });
-
             actWrap.appendChild(btnClear);
-            actWrap.appendChild(btnDelRow);
             tdSign.appendChild(actWrap);
 
             tr.appendChild(tdDate);
@@ -2165,16 +2169,17 @@
           tbody.appendChild(trTotal);
           table.appendChild(tbody);
 
-          // İmza & Onay Bölümü
+          // İmza & Onay Bölümü (Boşluksuz alt alta hizalı)
           const sigSection = document.createElement("div");
           sigSection.className = "signature-section";
           sigSection.innerHTML = `
-            <!-- En alt kısmın bir üstünde SAĞ TARAFTA: Tarih + UYGUNDUR + Teknik Personel Adı -->
+            <!-- En alt kısmın bir üstünde SAĞ TARAFTA: Tarih + UYGUNDUR + Teknik Personel Adı + Teknik Personel Ünvanı -->
             <div class="uygundur-wrapper">
               <div class="uygundur-box">
                 <div class="sig-date js-sig-date"></div>
                 <div class="sig-heading">UYGUNDUR</div>
                 <div class="sig-name js-uygundur-name"></div>
+                <div class="sig-title js-uygundur-title"></div>
               </div>
             </div>
 
@@ -2277,7 +2282,6 @@
             if (mergeInfo.colspan > 1) cellEl.colSpan = mergeInfo.colspan;
           }
 
-          // İcmal tablosunda da 0 olan veri hücrelerini gizle
           const isZeroVal = cellData.isNumber && Number(cellData.rawVal) === 0;
           cellEl.textContent = isZeroVal ? "" : cellData.text;
 
