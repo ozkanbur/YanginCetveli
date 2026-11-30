@@ -27,9 +27,14 @@
       --primary-hover: #1d4ed8;
       --success: #059669;
       --success-hover: #047857;
+      --excel-green: #15803d;
+      --excel-green-hover: #166534;
       --warning-bg: #fef3c7;
       --warning-border: #f59e0b;
       --warning-text: #92400e;
+      --info-bg: #e0f2fe;
+      --info-border: #0284c7;
+      --info-text: #075985;
       --border: #cbd5e1;
       --paper-bg: #ffffff;
     }
@@ -58,7 +63,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       border-bottom: 1px solid #0f172a;
       z-index: 25;
     }
@@ -90,7 +95,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex: 1;
     }
 
@@ -153,15 +158,15 @@
     .actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       margin-left: auto;
     }
 
     button {
       border: none;
       border-radius: 6px;
-      padding: 7px 12px;
-      font-size: 12.5px;
+      padding: 7px 11px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -178,30 +183,42 @@
       background: #475569;
     }
 
-    .btn-print {
-      background: var(--success);
+    .btn-excel {
+      background: var(--excel-green);
       color: #fff;
-      font-size: 13px;
-      padding: 7px 15px;
+    }
+    .btn-excel:hover:not(:disabled) {
+      background: var(--excel-green-hover);
+    }
+    .btn-excel:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-print {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12.5px;
+      padding: 7px 14px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
     .btn-print:hover:not(:disabled) {
-      background: var(--success-hover);
+      background: var(--primary-hover);
     }
     .btn-print:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    /* İmza & Onay Bilgileri Şeridi */
+    /* İmza, Kurum Başlığı & Onay Bilgileri Şeridi */
     .signers-bar {
       background: #f8fafc;
       border-bottom: 1px solid var(--border);
-      padding: 7px 14px;
+      padding: 6px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       font-size: 12px;
       z-index: 20;
     }
@@ -212,7 +229,7 @@
       gap: 5px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      padding: 4px 8px;
+      padding: 3.5px 7px;
       border-radius: 6px;
     }
 
@@ -220,33 +237,44 @@
       font-weight: 700;
       color: #334155;
       white-space: nowrap;
-      font-size: 11.5px;
+      font-size: 11px;
     }
 
-    .signer-field input {
+    .signer-field input,
+    .signer-field select {
       border: 1px solid #cbd5e1;
       border-radius: 4px;
-      padding: 3px 7px;
-      font-size: 12px;
+      padding: 3px 6px;
+      font-size: 11.5px;
       color: #0f172a;
       background: #f8fafc;
-      width: 145px;
+      width: 136px;
     }
 
-    .signer-field input:focus {
+    .signer-field input.org-input {
+      width: 175px;
+    }
+
+    .signer-field input:focus,
+    .signer-field select:focus {
       outline: none;
       border-color: var(--primary);
       background: #ffffff;
     }
 
     .signer-field input.date-input {
-      width: 92px;
+      width: 88px;
       text-align: center;
       font-weight: 700;
       color: #1e40af;
     }
 
-    /* Uyarı Şeridi */
+    .signer-field select.spacing-select {
+      width: 142px;
+      cursor: pointer;
+    }
+
+    /* Uyarı ve Oturum Kurtarma Şeritleri */
     .alert-banner {
       background: var(--warning-bg);
       border-bottom: 1px solid var(--warning-border);
@@ -258,6 +286,48 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .session-banner {
+      background: var(--info-bg);
+      border-bottom: 1px solid var(--info-border);
+      color: var(--info-text);
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .session-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-restore-session {
+      background: #0284c7;
+      color: #fff;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      border-radius: 5px;
+    }
+    .btn-restore-session:hover {
+      background: #0369a1;
+    }
+
+    .btn-discard-session {
+      background: #ffffff;
+      color: #075985;
+      border: 1px solid #7dd3fc;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      border-radius: 5px;
+    }
+    .btn-discard-session:hover {
+      background: #f0f9ff;
     }
 
     /* Ana Gövde */
@@ -436,11 +506,11 @@
     .preview-area {
       flex: 1;
       overflow: auto;
-      padding: 18px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 22px;
+      gap: 24px;
     }
 
     /* İlk Açılış Sürükle-Bırak Kutusu */
@@ -513,47 +583,42 @@
     }
 
     /* ============================================================
-       BİREYSEL PERSONEL CETVELİ KARTI (A4 DİKEY TEK SAYFA)
+       SANAL RENDER KAPSAYICISI & KAĞIT DIŞI DÜZENLEME ÇUBUĞU
        ============================================================ */
-    .person-page {
+    .person-card-wrapper {
       width: 210mm;
-      min-height: 284mm;
-      background: #ffffff;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
-      border: 1px solid #cbd5e1;
-      padding: 6mm 10mm;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      font-family: "Times New Roman", Times, serif;
-      color: #000;
-      position: relative;
+      content-visibility: auto;
+      contain-intrinsic-size: 210mm 292mm;
     }
 
-    /* Kart Üstü Ekran İçi Düzenleme Çubuğu (Yazdırmada Gizli) */
+    /* Kağıt Dışı Üst Düzenleme Çubuğu (A4 Sayfasının Hemen Üstünde) */
     .card-screen-toolbar {
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 4px 10px;
-      margin-bottom: 6px;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 8px 8px 0 0;
+      padding: 6px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 11.5px;
-      color: #334155;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
     }
 
     .card-screen-toolbar .hint {
-      color: #475569;
+      color: #cbd5e1;
+    }
+    .card-screen-toolbar .hint strong {
+      color: #ffffff;
     }
 
     .btn-reset-person {
       background: #fef3c7;
       color: #92400e;
       border: 1px solid #f59e0b;
-      padding: 2px 8px;
+      padding: 2.5px 8px;
       font-size: 11px;
       border-radius: 4px;
     }
@@ -561,26 +626,79 @@
       background: #fde68a;
     }
 
+    /* ============================================================
+       SAF A4 PERSONEL CETVELİ KAĞIDI (275mm GÜVENLİ DİKEY DENGE)
+       Tek Tip Resmî Yazışma Tipografisi: Times New Roman + tabular-nums
+       ============================================================ */
+    .person-page {
+      width: 210mm;
+      height: 277mm;
+      min-height: 277mm;
+      max-height: 277mm;
+      background: #ffffff;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.14);
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      padding: 6mm 10mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: "Times New Roman", Times, serif;
+      font-variant-numeric: tabular-nums;
+      color: #000;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Saf Kağıt Önizleme Modu (WYSIWYG) */
+    body.clean-preview-mode .card-screen-toolbar,
+    body.clean-preview-mode .row-actions,
+    body.clean-preview-mode .sig-placeholder-hint {
+      display: none !important;
+    }
+
+    body.clean-preview-mode .person-page {
+      border-top: 1px solid #cbd5e1;
+    }
+
+    body.clean-preview-mode .hour-input.is-edited {
+      background: transparent !important;
+      color: #000 !important;
+    }
+
     .person-form-table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
+      font-family: "Times New Roman", Times, serif;
+      font-variant-numeric: tabular-nums;
     }
 
     .person-form-table th,
     .person-form-table td {
       border: 1px solid #000;
-      padding: 1.8pt 6pt;
+      padding: 1.6pt 6pt;
       font-size: 10pt;
       line-height: 1.12;
       color: #000;
+      font-family: "Times New Roman", Times, serif;
+    }
+
+    .person-org-header {
+      font-size: 10.5pt !important;
+      font-weight: 700;
+      text-align: center;
+      padding: 3pt 6pt !important;
+      border-top: 1.5pt solid #000 !important;
+      background: #ffffff;
+      letter-spacing: 0.3px;
     }
 
     .person-form-title {
-      font-size: 11pt !important;
+      font-size: 10.8pt !important;
       font-weight: 700;
       text-align: center;
-      padding: 4.5pt 6pt !important;
+      padding: 4pt 6pt !important;
       border-top: 1.5pt solid #000 !important;
       border-bottom: 1.5pt solid #000 !important;
       background: #f8fafc;
@@ -601,7 +719,7 @@
     .person-col-header th {
       font-weight: 700;
       text-align: center;
-      padding: 3.5pt 4pt;
+      padding: 3.2pt 4pt;
       border-top: 1.5pt solid #000 !important;
       border-bottom: 1.5pt solid #000 !important;
       background: #f1f5f9;
@@ -609,10 +727,11 @@
     }
 
     .person-day-row td {
-      font-family: Calibri, Arial, sans-serif;
+      font-family: "Times New Roman", Times, serif;
+      font-variant-numeric: tabular-nums;
       font-size: 9.8pt;
-      padding: 1.3pt 6pt;
-      height: 13.8pt;
+      padding: 1.1pt 6pt;
+      height: 13.3pt;
       position: relative;
     }
 
@@ -624,15 +743,23 @@
       background-color: #eff6ff;
     }
 
-    /* Hücre İçi Düzenlenebilir Saat Alanı */
+    body.clean-preview-mode .person-day-row:hover td {
+      background-color: inherit;
+    }
+    body.clean-preview-mode .person-day-row.weekend:hover td {
+      background-color: #f8fafc;
+    }
+
+    /* Hücre İçi Düzenlenebilir Saat Alanı (Tek Tip Times New Roman) */
     .hour-input {
       width: 100%;
       border: 1px dashed transparent;
       background: transparent;
       text-align: center;
-      font-family: Calibri, Arial, sans-serif;
+      font-family: "Times New Roman", Times, serif;
+      font-variant-numeric: tabular-nums;
       font-size: 9.8pt;
-      font-weight: 600;
+      font-weight: 700;
       color: #000;
       padding: 0;
       margin: 0;
@@ -669,16 +796,15 @@
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     }
 
-    .person-day-row.has-data:hover .row-actions,
     .person-day-row.has-data .row-actions {
       display: inline-flex;
     }
 
     .btn-row-act {
       padding: 0 6px;
-      height: 15px;
-      font-size: 10px;
-      line-height: 14px;
+      height: 14px;
+      font-size: 9.5px;
+      line-height: 13px;
       border-radius: 3px;
       font-weight: 600;
     }
@@ -693,29 +819,32 @@
     }
 
     .person-total-row td {
-      font-family: Calibri, Arial, sans-serif;
+      font-family: "Times New Roman", Times, serif;
+      font-variant-numeric: tabular-nums;
       font-size: 10.2pt;
       font-weight: 700;
-      padding: 3pt 6pt;
+      padding: 2.8pt 6pt;
       border-top: 1.5pt solid #000 !important;
       border-bottom: 1.5pt solid #000 !important;
       background: #f1f5f9;
     }
 
     /* ============================================================
-       İMZA VE ONAY BÖLÜMÜ (BOŞLUKSUZ ALT ALTA HİZALI)
-       1) En alt kısmın bir üstünde SAĞ TARAFTA: Tarih + UYGUNDUR + Teknik Personel Adı + Teknik Personel Ünvanı
-       2) En altta ORTADA: Tarih + ONAYLAYAN + Amir Adı + Amir Ünvanı
+       İMZA VE ONAY BÖLÜMÜ (SIKIŞIK E-İMZA & ISLAK İMZA MODU)
        ============================================================ */
     .signature-section {
-      margin-top: 10pt;
+      margin-top: auto;
+      padding-top: 8pt;
+      padding-bottom: 2pt;
       font-family: "Times New Roman", Times, serif;
-      font-size: 10.5pt;
+      font-variant-numeric: tabular-nums;
+      font-size: 10.2pt;
       color: #000;
       display: flex;
       flex-direction: column;
-      gap: 12pt;
-      padding: 0 6pt;
+      gap: 10pt;
+      padding-left: 6pt;
+      padding-right: 6pt;
     }
 
     .uygundur-wrapper {
@@ -727,7 +856,7 @@
     .uygundur-box {
       width: 46%;
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.18;
     }
 
     .onaylayan-wrapper {
@@ -739,7 +868,7 @@
     .onaylayan-box {
       width: 58%;
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.18;
     }
 
     .sig-date {
@@ -750,14 +879,20 @@
 
     .sig-heading {
       font-weight: 700;
-      font-size: 10.5pt;
+      font-size: 10.2pt;
       letter-spacing: 0.3px;
       margin: 0;
+      transition: margin-bottom 0.15s ease;
+    }
+
+    /* Islak İmza Modunda Kalem İmza Boşluğu Açılır */
+    .signature-section.wet-signature .sig-heading {
+      margin-bottom: 18pt;
     }
 
     .sig-name {
       font-weight: 700;
-      font-size: 10.5pt;
+      font-size: 10.2pt;
       margin: 0;
     }
 
@@ -771,7 +906,7 @@
       color: #94a3b8;
       font-style: italic;
       font-weight: 400;
-      font-size: 9.5pt;
+      font-size: 9pt;
     }
 
     /* ============================================================
@@ -800,7 +935,8 @@
 
     table.excel-table {
       border-collapse: collapse;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: "Times New Roman", Times, serif;
+      font-variant-numeric: tabular-nums;
       font-size: 10pt;
       color: #000;
       background: #fff;
@@ -859,6 +995,7 @@
       .sidebar,
       .dropzone,
       .alert-banner,
+      .session-banner,
       .global-drop-overlay,
       .card-screen-toolbar,
       .row-actions,
@@ -876,27 +1013,39 @@
         width: 100% !important;
       }
 
+      /* Sanal render optimizasyonunu baskıda devre dışı bırak ki tüm sayfalar eksiksiz basılsın */
+      .person-card-wrapper {
+        width: 100% !important;
+        display: block !important;
+        content-visibility: visible !important;
+        contain-intrinsic-size: auto !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .person-card-wrapper.page-break,
+      .sheet-container.page-break {
+        break-before: page;
+        page-break-before: always;
+      }
+
+      .person-card-wrapper:first-child,
+      .sheet-container:first-child {
+        break-before: auto !important;
+        page-break-before: auto !important;
+      }
+
       .person-page {
         box-shadow: none !important;
         border: none !important;
         padding: 0 !important;
         margin: 0 auto !important;
         width: 100% !important;
-        min-height: 282mm !important;
+        height: 279mm !important;
+        min-height: 279mm !important;
+        max-height: 279mm !important;
         break-inside: avoid;
         page-break-inside: avoid;
-      }
-
-      .person-page.page-break,
-      .sheet-container.page-break {
-        break-before: page;
-        page-break-before: always;
-      }
-
-      .person-page:first-child,
-      .sheet-container:first-child {
-        break-before: auto !important;
-        page-break-before: auto !important;
       }
 
       .person-day-row:hover td,
@@ -966,7 +1115,7 @@
       </div>
 
       <div class="ctrl-group">
-        <label for="monthSelect">Cetvel Ay / Yıl:</label>
+        <label for="monthSelect">Ay / Yıl:</label>
         <select id="monthSelect">
           <option value="1">Ocak</option>
           <option value="2">Şubat</option>
@@ -987,49 +1136,77 @@
 
       <label class="ctrl-check" id="wrapHideZero" title="Toplam saati 0 olan personeli listeden gizler">
         <input type="checkbox" id="chkHideZero" checked />
-        <span>0 Saatlik Personeli Gizle</span>
+        <span>0 Saatlikleri Gizle</span>
       </label>
 
       <label class="ctrl-check" id="wrapWeekendShade" title="Cumartesi ve Pazar satırlarını hafif gri tonlar">
         <input type="checkbox" id="chkWeekendShade" checked />
-        <span>Hafta Sonu Vurgusu</span>
+        <span>Hafta Sonu</span>
+      </label>
+
+      <label class="ctrl-check" id="wrapCleanPreview" title="Düzenleme butonlarını ve ipuçlarını gizleyerek saf A4 baskı görünümünü gösterir">
+        <input type="checkbox" id="chkCleanPreview" />
+        <span>Saf Kağıt Önizleme</span>
       </label>
     </div>
 
     <div class="actions">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm,.xlsb,.ods" class="hidden" />
       <button type="button" class="btn-secondary" id="btnOpenFile">📂 Excel Seç</button>
+      <button type="button" class="btn-excel" id="btnExportExcel" disabled title="Yapılan saat değişiklikleri işlenmiş güncel Excel dosyasını indirir">📥 Güncel Excel İndir</button>
       <button type="button" class="btn-print" id="btnPrintAll" disabled>🖨️ Yazdır / PDF Kaydet</button>
     </div>
   </header>
 
-  <!-- Manuel İmza & Onay Bilgileri Çubuğu -->
+  <!-- Manuel Kurum, İmza & Onay Bilgileri Şeridi -->
   <section class="signers-bar" id="signersBar">
+    <div class="signer-field" title="İsteğe bağlı kurum üst başlığı (boş bırakılırsa basılmaz)">
+      <label for="orgHeaderInput">🏢 Kurum Başlığı:</label>
+      <input type="text" id="orgHeaderInput" class="org-input" placeholder="Opsiyonel (Örn: Ayancık O.İ.M.)" />
+    </div>
+
     <div class="signer-field" title="İlgili aydan bir sonraki ayın ilk günü otomatik hesaplanır, dilerseniz değiştirebilirsiniz">
       <label for="sigDateInput">📅 İmza Tarihi:</label>
       <input type="text" id="sigDateInput" class="date-input" placeholder="01.12.2026" />
     </div>
 
     <div class="signer-field">
-      <label for="uygundurNameInput">✍️ Teknik Personel Adı:</label>
+      <label for="uygundurNameInput">✍️ Teknik Personel:</label>
       <input type="text" id="uygundurNameInput" placeholder="Adı Soyadı" />
     </div>
 
     <div class="signer-field">
-      <label for="uygundurTitleInput">🏷️ Teknik Personel Ünvanı:</label>
+      <label for="uygundurTitleInput">🏷️ Ünvanı:</label>
       <input type="text" id="uygundurTitleInput" placeholder="Örn: Orman End. Müh." />
     </div>
 
     <div class="signer-field">
-      <label for="onaylayanNameInput">🖋️ Onaylayan Amir Adı:</label>
+      <label for="onaylayanNameInput">🖋️ Onaylayan Amir:</label>
       <input type="text" id="onaylayanNameInput" placeholder="Adı Soyadı" />
     </div>
 
     <div class="signer-field">
-      <label for="onaylayanTitleInput">🏛️ Onaylayan Ünvanı:</label>
+      <label for="onaylayanTitleInput">🏛️ Ünvanı:</label>
       <input type="text" id="onaylayanTitleInput" placeholder="Örn: İşletme Müdürü" />
     </div>
+
+    <div class="signer-field" title="E-imza için sıkışık, ıslak imza için kalem boşluklu düzen seçebilirsiniz">
+      <label for="sigSpacingSelect">✒️ İmza Düzeni:</label>
+      <select id="sigSpacingSelect" class="spacing-select">
+        <option value="compact" selected>Sıkışık (E-İmza)</option>
+        <option value="wet">Islak İmza Boşluklu</option>
+      </select>
+    </div>
   </section>
+
+  <!-- Oturum Kurtarma Şeridi -->
+  <div id="sessionBanner" class="session-banner hidden">
+    <span id="sessionBannerText"></span>
+    <div class="session-banner-actions">
+      <button type="button" class="btn-restore-session" id="btnRestoreSession">♻️ Kaldığım Yerden Devam Et</button>
+      <button type="button" class="btn-discard-session" id="btnDiscardSession">✕ Sil</button>
+    </div>
+  </div>
 
   <!-- Çelişki / Bilgi Uyarı Şeridi -->
   <div id="alertBanner" class="alert-banner hidden">
@@ -1064,7 +1241,7 @@
         <div class="dropzone-icon">📑</div>
         <h2>Yangın Fazla Mesai Excel Dosyasını Sürükleyip Bırakın</h2>
         <p>
-          <strong>Kasım Yangın.xlsx</strong> gibi icmal dosyalarını bıraktığınızda sistem; sayfa üst başlıklarından, tarih sütunlarından ve dosya adından <strong>Ay / Yıl</strong> bilgisini otomatik tespit eder. İzin/rapor durumlarında önizleme üzerinden gün saatlerini değiştirebilir, veri içeren satırlardaki veriyi temizleyebilir ve sıfır (0) görünmeden tek seferde yazdırıp PDF olarak kaydedebilirsiniz.
+          <strong>Kasım Yangın.xlsx</strong> gibi icmal dosyalarını bıraktığınızda sistem; sayfa üst başlıklarından, tarih sütunlarından ve dosya adından <strong>Ay / Yıl</strong> bilgisini otomatik tespit eder. İzin/rapor durumlarında önizleme üzerinden saatleri düzenleyebilir, güncel Excel çıktısı alabilir ve sıfır (0) görünmeden tek seferde PDF olarak kaydedebilirsiniz.
         </p>
         <div class="formats">.XLSX &bull; .XLS &bull; .XLSM &bull; .ODS</div>
       </div>
@@ -1097,10 +1274,12 @@
       "Cumartesi"
     ];
 
-    const STORAGE_KEY = "yangin_mesai_signers_v3";
+    const SIGNERS_STORAGE_KEY = "yangin_mesai_signers_v4";
+    const SESSION_STORAGE_KEY = "yangin_mesai_session_v4";
 
     const state = {
       fileName: "",
+      rawWorkbookBase64: "",
       month: new Date().getMonth() + 1,
       year: new Date().getFullYear(),
       detectSource: "",
@@ -1108,18 +1287,22 @@
       personnel: [],
       sheets: [],
       signers: {
+        orgHeader: "",
         sigDate: "",
         uygundurName: "",
         uygundurTitle: "",
         onaylayanName: "",
-        onaylayanTitle: ""
+        onaylayanTitle: "",
+        sigSpacing: "compact"
       },
-      restoreSelectionAfterPrint: null
+      restoreSelectionAfterPrint: null,
+      originalDocTitle: document.title
     };
 
     // DOM Referansları
     const fileInput = document.getElementById("fileInput");
     const btnOpenFile = document.getElementById("btnOpenFile");
+    const btnExportExcel = document.getElementById("btnExportExcel");
     const btnPrintAll = document.getElementById("btnPrintAll");
     const dropzone = document.getElementById("dropzone");
     const globalOverlay = document.getElementById("globalOverlay");
@@ -1134,17 +1317,22 @@
     const detectBadgeEl = document.getElementById("detectBadge");
     const chkHideZero = document.getElementById("chkHideZero");
     const chkWeekendShade = document.getElementById("chkWeekendShade");
+    const chkCleanPreview = document.getElementById("chkCleanPreview");
     const alertBanner = document.getElementById("alertBanner");
     const alertText = document.getElementById("alertText");
+    const sessionBanner = document.getElementById("sessionBanner");
+    const sessionBannerText = document.getElementById("sessionBannerText");
     const categoryTabs = document.getElementById("categoryTabs");
 
+    const orgHeaderInput = document.getElementById("orgHeaderInput");
     const sigDateInput = document.getElementById("sigDateInput");
     const uygundurNameInput = document.getElementById("uygundurNameInput");
     const uygundurTitleInput = document.getElementById("uygundurTitleInput");
     const onaylayanNameInput = document.getElementById("onaylayanNameInput");
     const onaylayanTitleInput = document.getElementById("onaylayanTitleInput");
+    const sigSpacingSelect = document.getElementById("sigSpacingSelect");
 
-    // İlgili aydan bir sonraki ayın ilk gününü hesapla (Örn: Kasım 2026 -> 01.12.2026)
+    // İlgili aydan bir sonraki ayın ilk gününü hesapla
     function computeNextMonthFirstDay(month, year) {
       let nextM = month + 1;
       let nextY = year;
@@ -1155,7 +1343,7 @@
       return `01.${String(nextM).padStart(2, "0")}.${nextY}`;
     }
 
-    // Yıl seçeneklerini ve kayıtlı imza bilgilerini başlat
+    // Uygulama Başlatma
     (function initApp() {
       const currentY = new Date().getFullYear();
       for (let y = currentY - 2; y <= currentY + 3; y++) {
@@ -1167,37 +1355,156 @@
       }
 
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        const saved = JSON.parse(localStorage.getItem(SIGNERS_STORAGE_KEY) || "{}");
+        if (saved.orgHeader) state.signers.orgHeader = saved.orgHeader;
         if (saved.uygundurName) state.signers.uygundurName = saved.uygundurName;
         if (saved.uygundurTitle) state.signers.uygundurTitle = saved.uygundurTitle;
         if (saved.onaylayanName) state.signers.onaylayanName = saved.onaylayanName;
         if (saved.onaylayanTitle) state.signers.onaylayanTitle = saved.onaylayanTitle;
+        if (saved.sigSpacing) state.signers.sigSpacing = saved.sigSpacing;
       } catch (_) {}
 
+      orgHeaderInput.value = state.signers.orgHeader;
       uygundurNameInput.value = state.signers.uygundurName;
       uygundurTitleInput.value = state.signers.uygundurTitle;
       onaylayanNameInput.value = state.signers.onaylayanName;
       onaylayanTitleInput.value = state.signers.onaylayanTitle;
+      sigSpacingSelect.value = state.signers.sigSpacing;
 
       state.signers.sigDate = computeNextMonthFirstDay(state.month, state.year);
       sigDateInput.value = state.signers.sigDate;
+
+      checkSavedSessionBanner();
     })();
 
     function saveSignersToStorage() {
       try {
         localStorage.setItem(
-          STORAGE_KEY,
+          SIGNERS_STORAGE_KEY,
           JSON.stringify({
+            orgHeader: state.signers.orgHeader,
             uygundurName: state.signers.uygundurName,
             uygundurTitle: state.signers.uygundurTitle,
             onaylayanName: state.signers.onaylayanName,
-            onaylayanTitle: state.signers.onaylayanTitle
+            onaylayanTitle: state.signers.onaylayanTitle,
+            sigSpacing: state.signers.sigSpacing
           })
         );
       } catch (_) {}
     }
 
-    // İmza Alanları Dinleyicileri
+    // =========================================================================
+    // OTURUM KURTARMA (LOCALSTORAGE SNAPSHOT)
+    // =========================================================================
+    let sessionSaveTimer = null;
+    function scheduleSessionSave() {
+      if (!state.fileName || state.personnel.length === 0) return;
+      clearTimeout(sessionSaveTimer);
+      sessionSaveTimer = setTimeout(persistCurrentSession, 400);
+    }
+
+    function persistCurrentSession() {
+      try {
+        const snapshot = {
+          savedAt: new Date().toLocaleString("tr-TR"),
+          fileName: state.fileName,
+          month: state.month,
+          year: state.year,
+          detectSource: state.detectSource,
+          rawWorkbookBase64: state.rawWorkbookBase64,
+          personnel: state.personnel,
+          sheets: state.sheets
+        };
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (err) {
+        // Büyük dosya nedeniyle rawWorkbookBase64 sığmazsa yalnızca personel verilerini kaydet
+        try {
+          const lightSnapshot = {
+            savedAt: new Date().toLocaleString("tr-TR"),
+            fileName: state.fileName,
+            month: state.month,
+            year: state.year,
+            detectSource: state.detectSource,
+            rawWorkbookBase64: "",
+            personnel: state.personnel,
+            sheets: []
+          };
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(lightSnapshot));
+        } catch (_) {}
+      }
+    }
+
+    function checkSavedSessionBanner() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const snap = JSON.parse(raw);
+        if (!snap || !snap.fileName || !Array.isArray(snap.personnel) || snap.personnel.length === 0) return;
+
+        const modCount = snap.personnel.filter((p) => p.isModified).length;
+        const modText = modCount > 0 ? ` (${modCount} personelde düzenleme var)` : "";
+        sessionBannerText.textContent = `💾 Kayıtlı oturum bulundu: "${snap.fileName}"${modText} — Kayıt zamanı: ${snap.savedAt}`;
+        sessionBanner.classList.remove("hidden");
+      } catch (_) {}
+    }
+
+    document.getElementById("btnRestoreSession").addEventListener("click", () => {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const snap = JSON.parse(raw);
+
+        state.fileName = snap.fileName;
+        state.month = snap.month;
+        state.year = snap.year;
+        state.detectSource = snap.detectSource || "Kayıtlı oturumdan";
+        state.rawWorkbookBase64 = snap.rawWorkbookBase64 || "";
+        state.personnel = snap.personnel || [];
+        state.sheets = snap.sheets || [];
+
+        monthSelectEl.value = String(state.month);
+        if (![...yearSelectEl.options].some((o) => o.value === String(state.year))) {
+          const opt = document.createElement("option");
+          opt.value = String(state.year);
+          opt.textContent = String(state.year);
+          yearSelectEl.appendChild(opt);
+        }
+        yearSelectEl.value = String(state.year);
+        state.signers.sigDate = computeNextMonthFirstDay(state.month, state.year);
+        sigDateInput.value = state.signers.sigDate;
+
+        detectBadgeEl.textContent = "Oturumdan yüklendi";
+        detectBadgeEl.classList.remove("hidden");
+        sessionBanner.classList.add("hidden");
+
+        btnExportExcel.disabled = !state.rawWorkbookBase64;
+        viewModeEl.value = state.personnel.length > 0 ? "individual" : "summary";
+        buildCategoryTabs();
+        sidebar.classList.remove("hidden");
+        updatePrintPageSetup();
+        renderSidebar();
+        renderPreview();
+      } catch (err) {
+        alert("Oturum geri yüklenirken hata oluştu: " + err.message);
+      }
+    });
+
+    document.getElementById("btnDiscardSession").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (_) {}
+      sessionBanner.classList.add("hidden");
+    });
+
+    // =========================================================================
+    // KURUM BAŞLIĞI & İMZA ALANLARI DİNLEYİCİLERİ (HEDEFLİ DOM GÜNCELLEMESİ)
+    // =========================================================================
+    orgHeaderInput.addEventListener("input", () => {
+      state.signers.orgHeader = orgHeaderInput.value;
+      saveSignersToStorage();
+      updateAllOrgHeaders();
+    });
+
     sigDateInput.addEventListener("input", () => {
       state.signers.sigDate = sigDateInput.value;
       updateAllSignatureBlocks();
@@ -1227,12 +1534,37 @@
       updateAllSignatureBlocks();
     });
 
+    sigSpacingSelect.addEventListener("change", () => {
+      state.signers.sigSpacing = sigSpacingSelect.value;
+      saveSignersToStorage();
+      updateAllSignatureBlocks();
+    });
+
+    function updateAllOrgHeaders() {
+      const orgText = state.signers.orgHeader.trim();
+      document.querySelectorAll(".js-org-header-row").forEach((tr) => {
+        const th = tr.querySelector("th");
+        if (orgText) {
+          th.textContent = orgText;
+          tr.classList.remove("hidden");
+        } else {
+          th.textContent = "";
+          tr.classList.add("hidden");
+        }
+      });
+    }
+
     function updateAllSignatureBlocks() {
       const dateStr = state.signers.sigDate.trim() || computeNextMonthFirstDay(state.month, state.year);
       const uygAd = state.signers.uygundurName.trim();
       const uygUnvan = state.signers.uygundurTitle.trim();
       const onayAd = state.signers.onaylayanName.trim();
       const onayUnvan = state.signers.onaylayanTitle.trim();
+      const isWet = state.signers.sigSpacing === "wet";
+
+      document.querySelectorAll(".signature-section").forEach((sec) => {
+        sec.classList.toggle("wet-signature", isWet);
+      });
 
       document.querySelectorAll(".js-sig-date").forEach((el) => {
         el.textContent = dateStr;
@@ -1319,6 +1651,7 @@
       const isInd = viewModeEl.value === "individual";
       document.getElementById("wrapHideZero").classList.toggle("hidden", !isInd);
       document.getElementById("wrapWeekendShade").classList.toggle("hidden", !isInd);
+      document.getElementById("wrapCleanPreview").classList.toggle("hidden", !isInd);
       categoryTabs.classList.toggle("hidden", !isInd);
       updatePrintPageSetup();
       renderSidebar();
@@ -1330,6 +1663,7 @@
       state.signers.sigDate = computeNextMonthFirstDay(state.month, state.year);
       sigDateInput.value = state.signers.sigDate;
       detectBadgeEl.textContent = "Manuel seçim";
+      scheduleSessionSave();
       renderPreview();
     });
 
@@ -1338,6 +1672,7 @@
       state.signers.sigDate = computeNextMonthFirstDay(state.month, state.year);
       sigDateInput.value = state.signers.sigDate;
       detectBadgeEl.textContent = "Manuel seçim";
+      scheduleSessionSave();
       renderPreview();
     });
 
@@ -1347,6 +1682,11 @@
     });
 
     chkWeekendShade.addEventListener("change", renderPreview);
+
+    chkCleanPreview.addEventListener("change", () => {
+      document.body.classList.toggle("clean-preview-mode", chkCleanPreview.checked);
+    });
+
     searchInput.addEventListener("input", renderSidebar);
 
     // Görünürleri Seç / Bırak
@@ -1356,6 +1696,7 @@
       } else {
         state.sheets.forEach((s) => (s.selected = true));
       }
+      scheduleSessionSave();
       renderSidebar();
       renderPreview();
     });
@@ -1366,12 +1707,75 @@
       } else {
         state.sheets.forEach((s) => (s.selected = false));
       }
+      scheduleSessionSave();
       renderSidebar();
       renderPreview();
     });
 
-    // Yazdırma / PDF Kaydetme
+    // =========================================================================
+    // GÜNCELLENMİŞ EXCEL (.XLSX) DIŞA AKTARIMI
+    // =========================================================================
+    btnExportExcel.addEventListener("click", exportUpdatedExcel);
+
+    function exportUpdatedExcel() {
+      if (typeof XLSX === "undefined" || !state.rawWorkbookBase64) {
+        alert("Orijinal Excel çalışma kitabı bulunamadı. Lütfen dosyayı yeniden yükleyin.");
+        return;
+      }
+
+      try {
+        const wb = XLSX.read(state.rawWorkbookBase64, {
+          type: "base64",
+          cellStyles: true,
+          cellDates: true,
+          cellNF: true
+        });
+
+        state.personnel.forEach((person) => {
+          const ws = wb.Sheets[person.sheetName];
+          if (!ws || person.excelRowIdx === undefined || !person.dayColMap) return;
+
+          for (let d = 1; d <= 31; d++) {
+            const colIdx = person.dayColMap[d];
+            if (colIdx === undefined) continue;
+            const addr = XLSX.utils.encode_cell({ r: person.excelRowIdx, c: colIdx });
+            const val = Number(person.dailyHours[d]) || 0;
+
+            if (!ws[addr]) {
+              ws[addr] = { t: "n", v: val };
+            } else {
+              ws[addr].t = "n";
+              ws[addr].v = val;
+              delete ws[addr].w;
+            }
+          }
+
+          if (person.totalColIdx !== undefined && person.totalColIdx >= 0) {
+            const totAddr = XLSX.utils.encode_cell({ r: person.excelRowIdx, c: person.totalColIdx });
+            const totVal = person.daySum > 0 ? person.daySum : (person.hasManualTotalOnly ? person.sheetTotal : 0);
+            if (!ws[totAddr]) {
+              ws[totAddr] = { t: "n", v: totVal };
+            } else {
+              ws[totAddr].t = "n";
+              ws[totAddr].v = totVal;
+              delete ws[totAddr].w;
+            }
+          }
+        });
+
+        const baseName = state.fileName.replace(/\.(xlsx|xls|xlsm|xlsb|ods)$/i, "");
+        const outName = `Guncel_${baseName || "Fazla_Mesai"}.xlsx`;
+        XLSX.writeFile(wb, outName);
+      } catch (err) {
+        console.error(err);
+        alert("Güncellenmiş Excel dosyası oluşturulurken hata oluştu: " + err.message);
+      }
+    }
+
+    // Yazdırma / PDF Kaydetme & Otomatik Başlık Yönetimi
     btnPrintAll.addEventListener("click", () => {
+      const monthObj = TURKISH_MONTHS.find((m) => m.num === state.month) || TURKISH_MONTHS[10];
+      document.title = `Fazla Mesai Cetvelleri - ${monthObj.name} ${state.year}`;
       updatePrintPageSetup();
       if (viewModeEl.value === "summary") applySummaryScaling();
       window.print();
@@ -1383,6 +1787,7 @@
     });
 
     window.addEventListener("afterprint", () => {
+      document.title = state.originalDocTitle;
       if (state.restoreSelectionAfterPrint) {
         if (state.restoreSelectionAfterPrint.mode === "individual") {
           state.personnel.forEach((p, idx) => {
@@ -1407,7 +1812,6 @@
       let cellDateMatch = null;
       let fileMatch = null;
 
-      // 1. ÖNCELİK: Sayfa üst başlıkları (ilk 5 satır)
       for (const sheetName of workbook.SheetNames) {
         const ws = workbook.Sheets[sheetName];
         if (!ws || !ws["!ref"]) continue;
@@ -1445,7 +1849,6 @@
         }
       }
 
-      // 2. ÖNCELİK: Gün sütunlarındaki gerçek Excel tarihleri (Date objeleri)
       for (const sheetName of workbook.SheetNames) {
         const ws = workbook.Sheets[sheetName];
         if (!ws || !ws["!ref"]) continue;
@@ -1471,7 +1874,6 @@
         }
       }
 
-      // 3. ÖNCELİK: Dosya adından ay ve yıl analizi
       const normFile = fileName
         .toLocaleUpperCase("tr-TR")
         .replace(/[_\-.]+/g, " ")
@@ -1517,6 +1919,16 @@
       return { month: finalMonth, year: finalYear, sourceLabel, warningMsg };
     }
 
+    function arrayBufferToBase64(buffer) {
+      let binary = "";
+      const bytes = new Uint8Array(buffer);
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
     // =========================================================================
     // EXCEL OKUMA VE PERSONEL / İCMAL AYRIŞTIRMA
     // =========================================================================
@@ -1529,7 +1941,8 @@
       const reader = new FileReader();
       reader.onload = function (e) {
         try {
-          const data = new Uint8Array(e.target.result);
+          const arrayBuffer = e.target.result;
+          const data = new Uint8Array(arrayBuffer);
           const workbook = XLSX.read(data, {
             type: "array",
             cellStyles: true,
@@ -1538,8 +1951,9 @@
           });
 
           state.fileName = file.name;
+          state.rawWorkbookBase64 = arrayBufferToBase64(arrayBuffer);
+          sessionBanner.classList.add("hidden");
 
-          // 1. Ay & Yıl Tespiti ve Bir Sonraki Ayın 1. Günü
           const detected = detectMonthAndYear(workbook, file.name);
           state.month = detected.month;
           state.year = detected.year;
@@ -1567,7 +1981,6 @@
             alertBanner.classList.add("hidden");
           }
 
-          // 2. Sayfaları ve Personel Kayıtlarını Ayrıştır
           state.sheets = [];
           state.personnel = [];
 
@@ -1592,15 +2005,19 @@
 
           deduplicatePersonnel();
 
+          btnExportExcel.disabled = false;
+
           if (state.personnel.length === 0) {
             viewModeEl.value = "summary";
             document.getElementById("wrapHideZero").classList.add("hidden");
             document.getElementById("wrapWeekendShade").classList.add("hidden");
+            document.getElementById("wrapCleanPreview").classList.add("hidden");
             categoryTabs.classList.add("hidden");
           } else {
             viewModeEl.value = "individual";
             document.getElementById("wrapHideZero").classList.remove("hidden");
             document.getElementById("wrapWeekendShade").classList.remove("hidden");
+            document.getElementById("wrapCleanPreview").classList.remove("hidden");
             categoryTabs.classList.remove("hidden");
           }
 
@@ -1609,6 +2026,7 @@
           updatePrintPageSetup();
           renderSidebar();
           renderPreview();
+          scheduleSessionSave();
         } catch (err) {
           console.error(err);
           alert("Excel dosyası okunurken hata oluştu: " + err.message);
@@ -1681,7 +2099,6 @@
       return { merges, grid, maxRow: actualMaxRow, maxCol: actualMaxCol };
     }
 
-    // Matristen Personel ve Günlük Fazla Çalışma Saatlerini Çıkar
     function extractPersonnelFromGrid(grid, sheetName) {
       const results = [];
       let headerRowIdx = -1;
@@ -1759,10 +2176,12 @@
         }
 
         let sheetTotal = 0;
+        let totalColIdx = -1;
         for (let c = maxDayCol + 1; c < Math.min(grid[r].length, maxDayCol + 6); c++) {
           const v = grid[r][c]?.rawVal;
           if (typeof v === "number" && !isNaN(v)) {
             sheetTotal = v;
+            totalColIdx = c;
             break;
           }
         }
@@ -1772,6 +2191,9 @@
         results.push({
           id: `${sheetName}-${r}`,
           sheetName,
+          excelRowIdx: r,
+          dayColMap: { ...dayColMap },
+          totalColIdx,
           siraNo: siraRaw,
           name: rawName,
           title: rawTitle || (sheetName === "Ormancılar" ? "O.M.M." : "Memur"),
@@ -1805,7 +2227,6 @@
       });
     }
 
-    // Personel toplam saatini tüm günlere göre yeniden hesapla
     function recalculatePersonTotal(person) {
       const daysInMonth = new Date(state.year, state.month, 0).getDate();
       let sum = 0;
@@ -1859,6 +2280,82 @@
     }
 
     // =========================================================================
+    // HEDEFLİ DOM GÜNCELLEME FONKSİYONLARI (SCROLL KAYBI OLMADAN)
+    // =========================================================================
+    function updateSidebarCounters() {
+      if (viewModeEl.value !== "individual") return;
+      const visibleList = getVisiblePersonnel();
+      const selectedVisible = visibleList.filter((p) => p.selected);
+
+      fileMeta.textContent = `${state.fileName} — ${selectedVisible.length}/${visibleList.length} personel seçili`;
+      btnPrintAll.disabled = selectedVisible.length === 0;
+      btnPrintAll.textContent = selectedVisible.length > 0
+        ? `🖨️ Yazdır / PDF Kaydet (${selectedVisible.length} Sayfa)`
+        : "🖨️ Personel Seçin";
+    }
+
+    function updateSidebarPersonItem(person) {
+      const row = document.getElementById(`sidebar-item-${person.id}`);
+      if (!row) return;
+
+      const effectiveTotal = person.daySum > 0 ? person.daySum : person.sheetTotal;
+      const totalEl = row.querySelector(".js-sb-total");
+      if (totalEl) {
+        totalEl.innerHTML = effectiveTotal > 0 ? `<strong>${effectiveTotal}</strong> saat` : "Boş";
+      }
+
+      const modEl = row.querySelector(".js-sb-mod");
+      if (modEl) {
+        modEl.classList.toggle("hidden", !person.isModified);
+      }
+
+      updateSidebarCounters();
+    }
+
+    function updateSinglePersonDOM(person) {
+      recalculatePersonTotal(person);
+
+      const wrapper = document.getElementById(`person-wrapper-${person.id}`);
+      if (wrapper) {
+        const daysInMonth = new Date(state.year, state.month, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const tr = wrapper.querySelector(`tr[data-day="${d}"]`);
+          if (!tr) continue;
+
+          const hrs = Number(person.dailyHours[d]) || 0;
+          const origHrs = Number(person.originalDailyHours[d]) || 0;
+
+          tr.classList.toggle("has-data", hrs > 0);
+          const inp = tr.querySelector(".hour-input");
+          if (inp) {
+            if (document.activeElement !== inp) {
+              inp.value = hrs > 0 ? String(hrs) : "";
+            }
+            inp.classList.toggle("is-edited", hrs !== origHrs);
+          }
+          const btnClear = tr.querySelector(".btn-clear-val");
+          if (btnClear) {
+            btnClear.classList.toggle("hidden", hrs === 0);
+          }
+        }
+
+        const totalCell = wrapper.querySelector(".js-total-cell");
+        if (totalCell) {
+          const tot = person.daySum > 0 ? person.daySum : (person.hasManualTotalOnly ? person.sheetTotal : 0);
+          totalCell.textContent = tot > 0 ? String(tot) : "";
+        }
+
+        const resetBtn = wrapper.querySelector('[data-action="reset-person"]');
+        if (resetBtn) {
+          resetBtn.classList.toggle("hidden", !person.isModified);
+        }
+      }
+
+      updateSidebarPersonItem(person);
+      scheduleSessionSave();
+    }
+
+    // =========================================================================
     // SOL LİSTE PANELİ
     // =========================================================================
     function renderSidebar() {
@@ -1866,24 +2363,20 @@
 
       if (viewModeEl.value === "individual") {
         const visibleList = getVisiblePersonnel();
-        const selectedVisible = visibleList.filter((p) => p.selected);
-
-        fileMeta.textContent = `${state.fileName} — ${selectedVisible.length}/${visibleList.length} personel seçili`;
-        btnPrintAll.disabled = selectedVisible.length === 0;
-        btnPrintAll.textContent = selectedVisible.length > 0
-          ? `🖨️ Yazdır / PDF Kaydet (${selectedVisible.length} Sayfa)`
-          : "🖨️ Personel Seçin";
+        updateSidebarCounters();
 
         visibleList.forEach((person, idx) => {
           const item = document.createElement("div");
           item.className = "sheet-item";
+          item.id = `sidebar-item-${person.id}`;
 
           const chk = document.createElement("input");
           chk.type = "checkbox";
           chk.checked = person.selected;
           chk.addEventListener("change", () => {
             person.selected = chk.checked;
-            renderSidebar();
+            updateSidebarCounters();
+            scheduleSessionSave();
             renderPreview();
           });
 
@@ -1892,8 +2385,7 @@
             : "pill-memur";
 
           const effectiveTotal = person.daySum > 0 ? person.daySum : person.sheetTotal;
-          const totalDisplay = effectiveTotal > 0 ? `<strong>${effectiveTotal}</strong> saat` : "Boş";
-          const modBadge = person.isModified ? `<span class="pill pill-edited">Düzenlendi</span>` : "";
+          const totalHtml = effectiveTotal > 0 ? `<strong>${effectiveTotal}</strong> saat` : "Boş";
 
           const info = document.createElement("div");
           info.className = "sheet-info";
@@ -1901,12 +2393,12 @@
             <div class="sheet-title" title="${escapeHtml(person.name)}">${idx + 1}. ${escapeHtml(person.name)}</div>
             <div class="sheet-stats">
               <span class="pill ${pillClass}">${escapeHtml(person.sheetName)}</span>
-              <span>${totalDisplay}</span>
-              ${modBadge}
+              <span class="js-sb-total">${totalHtml}</span>
+              <span class="pill pill-edited js-sb-mod ${person.isModified ? "" : "hidden"}">Düzenlendi</span>
             </div>
           `;
           info.addEventListener("click", () => {
-            const el = document.getElementById(`person-page-${person.id}`);
+            const el = document.getElementById(`person-wrapper-${person.id}`);
             if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
           });
 
@@ -1916,6 +2408,9 @@
           btnOne.title = "Sadece bu personelin cetvelini yazdır / PDF yap";
           btnOne.textContent = "🖨️";
           btnOne.addEventListener("click", () => {
+            const monthObj = TURKISH_MONTHS.find((m) => m.num === state.month) || TURKISH_MONTHS[10];
+            document.title = `${person.name} - ${monthObj.name} ${state.year} Fazla Mesai Cetveli`;
+
             state.restoreSelectionAfterPrint = {
               mode: "individual",
               flags: state.personnel.map((p) => p.selected)
@@ -1972,6 +2467,7 @@
           btnOne.className = "btn-single-print";
           btnOne.textContent = "🖨️";
           btnOne.addEventListener("click", () => {
+            document.title = `${sheet.name} - Fazla Mesai İcmali`;
             state.restoreSelectionAfterPrint = {
               mode: "summary",
               flags: state.sheets.map((s) => s.selected)
@@ -1992,7 +2488,7 @@
     }
 
     // =========================================================================
-    // ÖNİZLEME OLUŞTURMA (BİREYSEL CETVEL & İCMAL TABLOSU)
+    // ÖNİZLEME OLUŞTURMA (KAĞIT DIŞI ARAÇ ÇUBUĞU + SAF A4 FORM)
     // =========================================================================
     function renderPreview() {
       previewArea.innerHTML = "";
@@ -2011,20 +2507,23 @@
         const monthObj = TURKISH_MONTHS.find((m) => m.num === state.month) || TURKISH_MONTHS[10];
         const daysInMonth = new Date(state.year, state.month, 0).getDate();
         const shadeWeekend = chkWeekendShade.checked;
+        const orgText = state.signers.orgHeader.trim();
+
+        const frag = document.createDocumentFragment();
 
         toRender.forEach((person, idx) => {
           recalculatePersonTotal(person);
 
-          const page = document.createElement("section");
-          page.id = `person-page-${person.id}`;
-          page.className = "person-page" + (idx > 0 ? " page-break" : "");
+          const wrapper = document.createElement("div");
+          wrapper.id = `person-wrapper-${person.id}`;
+          wrapper.className = "person-card-wrapper" + (idx > 0 ? " page-break" : "");
 
-          // Ekran içi üst araç çubuğu (Yazdırmada ve PDF'te görünmez)
+          // Kağıt dışı üst araç çubuğu (A4 kağıdının dışında durur)
           const screenBar = document.createElement("div");
           screenBar.className = "card-screen-toolbar no-print";
           screenBar.innerHTML = `
             <span class="hint">
-              <strong>${escapeHtml(person.name)}</strong> (${escapeHtml(person.sheetName)}) &bull; Süre hücresine tıklayarak saati değiştirebilir veya veri olan satırda <strong>Veriyi Sil</strong> butonuyla temizleyebilirsiniz.
+              <strong>${escapeHtml(person.name)}</strong> (${escapeHtml(person.sheetName)}) &bull; Süre hücresinden saati değiştirebilir veya <strong>Veriyi Sil</strong> ile temizleyebilirsiniz.
             </span>
             <div style="display:flex; gap:6px; align-items:center;">
               <button type="button" class="btn-reset-person ${person.isModified ? "" : "hidden"}" data-action="reset-person">↩️ Orijinale Döndür</button>
@@ -2034,16 +2533,22 @@
           screenBar.querySelector('[data-action="reset-person"]').addEventListener("click", () => {
             person.dailyHours = { ...person.originalDailyHours };
             person.isModified = false;
-            recalculatePersonTotal(person);
-            renderSidebar();
-            renderPreview();
+            updateSinglePersonDOM(person);
           });
+
+          // Saf A4 Kağıt Sayfası
+          const page = document.createElement("section");
+          page.id = `person-page-${person.id}`;
+          page.className = "person-page";
 
           const table = document.createElement("table");
           table.className = "person-form-table";
 
           table.innerHTML = `
             <thead>
+              <tr class="js-org-header-row ${orgText ? "" : "hidden"}">
+                <th colspan="3" class="person-org-header">${escapeHtml(orgText)}</th>
+              </tr>
               <tr>
                 <th colspan="3" class="person-form-title">
                   ORMAN YANGINLARIYLA MÜCADELE KAPSAMINDA YAPILAN FAZLA ÇALIŞMA CETVELİ
@@ -2081,14 +2586,13 @@
             const origHrs = Number(person.originalDailyHours[d]) || 0;
 
             const tr = document.createElement("tr");
+            tr.dataset.day = String(d);
             tr.className = "person-day-row" + (shadeWeekend && isWeekend ? " weekend" : "") + (hrs > 0 ? " has-data" : "");
 
-            // Gün hücresi
             const tdDate = document.createElement("td");
             tdDate.className = "align-left";
             tdDate.textContent = dateFormatted;
 
-            // Süre hücresi (0 ise kesinlikle boş görünür, kesinlikle 0 yazmaz!)
             const tdHour = document.createElement("td");
             tdHour.className = "align-center";
 
@@ -2099,7 +2603,7 @@
             inp.step = "0.5";
             inp.className = "hour-input" + (hrs !== origHrs ? " is-edited" : "");
             inp.value = hrs > 0 ? String(hrs) : "";
-            inp.title = "İzin/rapor durumunda saati değiştirmek için tıklayın (0 veya boş bırakırsanız görünmez)";
+            inp.title = "İzin/rapor durumunda saati değiştirmek için tıklayın";
 
             inp.addEventListener("input", () => {
               const raw = inp.value.trim();
@@ -2107,20 +2611,10 @@
               const cleanVal = !isNaN(parsed) && parsed > 0 ? parsed : 0;
 
               person.dailyHours[d] = cleanVal;
-              person.isModified = true;
-              recalculatePersonTotal(person);
-
-              inp.classList.toggle("is-edited", cleanVal !== origHrs);
-              tr.classList.toggle("has-data", cleanVal > 0);
-              btnClear.classList.toggle("hidden", cleanVal === 0);
-
-              const totalCell = page.querySelector(".js-total-cell");
-              if (totalCell) {
-                const tot = person.daySum > 0 ? person.daySum : (person.hasManualTotalOnly ? person.sheetTotal : 0);
-                totalCell.textContent = tot > 0 ? String(tot) : "";
-              }
-              screenBar.querySelector('[data-action="reset-person"]').classList.remove("hidden");
-              renderSidebar();
+              person.isModified = Object.keys(person.originalDailyHours).some(
+                (k) => (Number(person.dailyHours[k]) || 0) !== (Number(person.originalDailyHours[k]) || 0)
+              );
+              updateSinglePersonDOM(person);
             });
 
             inp.addEventListener("blur", () => {
@@ -2130,7 +2624,6 @@
 
             tdHour.appendChild(inp);
 
-            // İmza hücresi + Yalnız "Veriyi Sil" Butonu (Satır silme kesinlikle yok)
             const tdSign = document.createElement("td");
             const actWrap = document.createElement("div");
             actWrap.className = "row-actions no-print";
@@ -2142,10 +2635,10 @@
             btnClear.textContent = "Veriyi Sil";
             btnClear.addEventListener("click", () => {
               person.dailyHours[d] = 0;
-              person.isModified = true;
-              recalculatePersonTotal(person);
-              renderSidebar();
-              renderPreview();
+              person.isModified = Object.keys(person.originalDailyHours).some(
+                (k) => (Number(person.dailyHours[k]) || 0) !== (Number(person.originalDailyHours[k]) || 0)
+              );
+              updateSinglePersonDOM(person);
             });
 
             actWrap.appendChild(btnClear);
@@ -2157,7 +2650,6 @@
             tbody.appendChild(tr);
           }
 
-          // TOPLAM Satırı (0 ise boş bırakılır, 0 gösterilmez)
           const finalTotal = person.daySum > 0 ? person.daySum : (person.hasManualTotalOnly ? person.sheetTotal : 0);
           const trTotal = document.createElement("tr");
           trTotal.className = "person-total-row";
@@ -2169,11 +2661,9 @@
           tbody.appendChild(trTotal);
           table.appendChild(tbody);
 
-          // İmza & Onay Bölümü (Boşluksuz alt alta hizalı)
           const sigSection = document.createElement("div");
-          sigSection.className = "signature-section";
+          sigSection.className = "signature-section" + (state.signers.sigSpacing === "wet" ? " wet-signature" : "");
           sigSection.innerHTML = `
-            <!-- En alt kısmın bir üstünde SAĞ TARAFTA: Tarih + UYGUNDUR + Teknik Personel Adı + Teknik Personel Ünvanı -->
             <div class="uygundur-wrapper">
               <div class="uygundur-box">
                 <div class="sig-date js-sig-date"></div>
@@ -2183,7 +2673,6 @@
               </div>
             </div>
 
-            <!-- En altta ORTADA: Tarih + ONAYLAYAN + Amir Adı + Amir Ünvanı -->
             <div class="onaylayan-wrapper">
               <div class="onaylayan-box">
                 <div class="sig-date js-sig-date"></div>
@@ -2194,18 +2683,17 @@
             </div>
           `;
 
-          const topWrap = document.createElement("div");
-          topWrap.appendChild(screenBar);
-          topWrap.appendChild(table);
-
-          page.appendChild(topWrap);
+          page.appendChild(table);
           page.appendChild(sigSection);
-          previewArea.appendChild(page);
+
+          wrapper.appendChild(screenBar);
+          wrapper.appendChild(page);
+          frag.appendChild(wrapper);
         });
 
+        previewArea.appendChild(frag);
         updateAllSignatureBlocks();
       } else {
-        // İcmal Tabloları (Orijinal Excel Sayfaları)
         const selectedSheets = state.sheets.filter((s) => s.selected);
         if (selectedSheets.length === 0) {
           previewArea.innerHTML = `
