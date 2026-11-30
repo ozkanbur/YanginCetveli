@@ -1,232 +1,1860 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yangın Fazla Mesai Cetveli</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:#f4f6f8;color:#1b2430}
-main{max-width:1150px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:4px 0 12px}
-#drop{border:2px dashed #7b8da3;border-radius:12px;background:#fff;padding:28px 16px;text-align:center;cursor:pointer}
-#drop.over{background:#e8f1ff;border-color:#2f6fed}
-#drop small{display:block;color:#5d6b7c;margin-top:6px}
-.card{background:#fff;border-radius:12px;padding:14px;margin-top:14px;box-shadow:0 1px 3px #0001}
-.notes div{padding:4px 0}.ok::before{content:"✓ ";color:#15803d;font-weight:700}.warn::before{content:"⚠ ";color:#b45309;font-weight:700}
-.warn{color:#7c4a03}.t{color:#5d6b7c;font-size:13px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.f{display:flex;flex-direction:column;gap:3px;flex:1;min-width:200px}.f label{font-size:13px;color:#5d6b7c}
-select,input[type=number],input[type=text],input[type=search],button{font:inherit;padding:7px 10px;border:1px solid #b6c1cd;border-radius:8px;background:#fff}
-button{background:#1f4fd8;color:#fff;border-color:#1f4fd8;cursor:pointer}button.sec{background:#fff;color:#1f4fd8}
-.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px}
-@media(max-width:800px){.grid{grid-template-columns:1fr}}
-.person{display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #eef1f4}
-.person .n{flex:1;cursor:pointer}.person .n:hover{text-decoration:underline}.person.cur{background:#eef4ff}
-.gh{font-weight:700;margin:10px 0 4px;display:flex;gap:8px;align-items:center}
-.sheet{font-family:"Times New Roman",serif;font-size:13px;color:#000;background:#fff}
-.sheet table{width:100%;border-collapse:collapse}
-.sheet td,.sheet th{border:1px solid #000;padding:2px 6px}
-.sheet .c{text-align:center}.sheet .b{font-weight:700}.sheet tr.we td{background:#f2f2f2}
-.sheet input{width:64px;text-align:center;font:inherit;padding:1px 2px;border:1px solid #9aa7b5;border-radius:4px}
-.sheet .ed input{background:#fff3b0}
-.sheet td.nx{border:none;width:28px;padding:0 0 0 4px}
-.sheet button.x{padding:0 6px;background:#fff;color:#c0262d;border-color:#e3b3b5;font-size:12px}
-.foot{display:flex;padding-top:14px}.foot.r{justify-content:flex-end}.foot.m{justify-content:center;padding-top:22px}
-.foot div{min-width:230px;text-align:center;line-height:1.5}
-#printArea{display:none}
-@page{size:A4 portrait;margin:12mm}
-@media print{body{background:#fff}main{display:none}#printArea{display:block}.sheet{break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}.sheet tr.we td{background:none}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yangın Fazla Mesai & Toplu Cetvel Yazdırıcı</title>
+  <!-- SheetJS (Birincil + Yedek CDN) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');
+    }
+  </script>
+  <style id="dynamic-print-style">
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+  </style>
+  <style>
+    :root {
+      --bg-app: #eef2f6;
+      --bg-panel: #1e293b;
+      --bg-panel-light: #334155;
+      --text-light: #f8fafc;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-hover: #047857;
+      --warning-bg: #fef3c7;
+      --warning-border: #f59e0b;
+      --warning-text: #92400e;
+      --border: #cbd5e1;
+      --paper-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: #0f172a;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Üst Kontrol Paneli */
+    .topbar {
+      background: var(--bg-panel);
+      color: var(--text-light);
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      border-bottom: 1px solid #0f172a;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding-right: 10px;
+      border-right: 1px solid var(--bg-panel-light);
+    }
+
+    .brand span.badge {
+      background: var(--success);
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-panel-light);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .ctrl-group label {
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .ctrl-group select {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .detect-badge {
+      font-size: 11px;
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid #0284c7;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .ctrl-check {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--bg-panel-light);
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+
+    .ctrl-check input {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary {
+      background: var(--bg-panel-light);
+      color: #fff;
+    }
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .btn-print {
+      background: var(--success);
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 15px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .btn-print:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+    .btn-print:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Uyarı Şeridi */
+    .alert-banner {
+      background: var(--warning-bg);
+      border-bottom: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      padding: 6px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Ana Gövde */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sol Liste Paneli */
+    .sidebar {
+      width: 315px;
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .file-meta {
+      font-size: 12px;
+      color: #0f172a;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 6px;
+    }
+
+    .filter-tab {
+      flex: 1;
+      padding: 4px 6px;
+      font-size: 11px;
+      background: transparent;
+      color: #334155;
+      justify-content: center;
+      border-radius: 4px;
+    }
+
+    .filter-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-tools {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sidebar-tools button {
+      flex: 1;
+      padding: 4px 8px;
+      font-size: 11px;
+      background: #e2e8f0;
+      color: #1e293b;
+      justify-content: center;
+    }
+    .sidebar-tools button:hover {
+      background: #cbd5e1;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    .sheet-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .sheet-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      margin-bottom: 3px;
+      transition: background 0.12s;
+    }
+
+    .sheet-item:hover {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+    }
+
+    .sheet-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sheet-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .sheet-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-stats {
+      font-size: 11px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .pill-memur {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .pill-ormanci {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .pill-warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .btn-single-print {
+      padding: 4px 7px;
+      font-size: 11px;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      flex-shrink: 0;
+    }
+    .btn-single-print:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Önizleme Alanı */
+    .preview-area {
+      flex: 1;
+      overflow: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    /* İlk Açılış Sürükle-Bırak Kutusu */
+    .dropzone {
+      margin: auto;
+      width: 100%;
+      max-width: 600px;
+      background: #ffffff;
+      border: 2.5px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 44px 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+
+    .dropzone:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+
+    .dropzone-icon {
+      font-size: 46px;
+      margin-bottom: 12px;
+    }
+
+    .dropzone h2 {
+      font-size: 19px;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .dropzone p {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .dropzone .formats {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* Tam Ekran Sürükle-Bırak Göstergesi */
+    .global-drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(37, 99, 235, 0.88);
+      color: #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 9999;
+      font-size: 24px;
+      font-weight: 700;
+      pointer-events: none;
+      backdrop-filter: blur(3px);
+    }
+    .global-drop-overlay.active {
+      display: flex;
+    }
+
+    /* ============================================================
+       BİREYSEL PERSONEL CETVELİ KARTI (A4 DİKEY TEK SAYFA)
+       ============================================================ */
+    .person-page {
+      width: 210mm;
+      min-height: 280mm;
+      background: #ffffff;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      border: 1px solid #cbd5e1;
+      padding: 8mm 10mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: "Times New Roman", Times, serif;
+      color: #000;
+    }
+
+    .person-form-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .person-form-table th,
+    .person-form-table td {
+      border: 1px solid #000;
+      padding: 2.3pt 6pt;
+      font-size: 10.5pt;
+      line-height: 1.15;
+      color: #000;
+    }
+
+    .person-form-title {
+      font-size: 11.5pt !important;
+      font-weight: 700;
+      text-align: center;
+      padding: 5pt 6pt !important;
+      border-top: 1.5pt solid #000 !important;
+      border-bottom: 1.5pt solid #000 !important;
+      background: #f8fafc;
+    }
+
+    .person-meta-label {
+      font-weight: 700;
+      text-align: left;
+      width: 38%;
+    }
+
+    .person-meta-val {
+      font-weight: 700;
+      text-align: left;
+      width: 62%;
+    }
+
+    .person-col-header th {
+      font-weight: 700;
+      text-align: center;
+      padding: 4pt 4pt;
+      border-top: 1.5pt solid #000 !important;
+      border-bottom: 1.5pt solid #000 !important;
+      background: #f1f5f9;
+      font-size: 10.5pt;
+    }
+
+    .person-day-row td {
+      font-family: Calibri, Arial, sans-serif;
+      font-size: 10pt;
+      padding: 2pt 6pt;
+      height: 15.2pt;
+    }
+
+    .person-day-row.weekend td {
+      background-color: #f8fafc;
+    }
+
+    .person-total-row td {
+      font-family: Calibri, Arial, sans-serif;
+      font-size: 10.5pt;
+      font-weight: 700;
+      padding: 3.5pt 6pt;
+      border-top: 1.5pt solid #000 !important;
+      border-bottom: 1.5pt solid #000 !important;
+      background: #f1f5f9;
+    }
+
+    .person-approval {
+      margin-top: 10pt;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 10.5pt;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16pt;
+      padding: 0 8pt;
+    }
+
+    .approval-box {
+      text-align: center;
+    }
+
+    .approval-box .status {
+      font-weight: 700;
+      margin-bottom: 24pt;
+    }
+
+    .approval-box .signer-name {
+      font-weight: 700;
+    }
+
+    .approval-box .signer-title {
+      font-size: 9.5pt;
+    }
+
+    /* ============================================================
+       İCMAL TABLOSU KARTI (ORİJİNAL EXCEL SAYFALARI)
+       ============================================================ */
+    .sheet-container {
+      background: var(--paper-bg);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      border: 1px solid #cbd5e1;
+      padding: 8mm;
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .sheet-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.5px solid #0f172a;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: #1e293b;
+    }
+
+    table.excel-table {
+      border-collapse: collapse;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+      color: #000;
+      background: #fff;
+    }
+
+    table.excel-table th,
+    table.excel-table td {
+      border: 1px solid #334155;
+      padding: 3px 5px;
+      vertical-align: middle;
+      line-height: 1.2;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    table.excel-table thead th,
+    table.excel-table thead td {
+      background-color: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .align-right {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .align-center {
+      text-align: center;
+    }
+
+    .align-left {
+      text-align: left;
+    }
+
+    .cell-bold {
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ============================================================
+       YAZDIRMA KURALLARI
+       ============================================================ */
+    @media print {
+      body {
+        background: #fff !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      .topbar,
+      .sidebar,
+      .dropzone,
+      .alert-banner,
+      .global-drop-overlay {
+        display: none !important;
+      }
+
+      .workspace,
+      .preview-area {
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+
+      .person-page {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+        min-height: auto !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .person-page.page-break,
+      .sheet-container.page-break {
+        break-before: page;
+        page-break-before: always;
+      }
+
+      .person-page:first-child,
+      .sheet-container:first-child {
+        break-before: auto !important;
+        page-break-before: auto !important;
+      }
+
+      .sheet-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        overflow: visible !important;
+      }
+
+      .person-form-table th,
+      .person-form-table td,
+      table.excel-table th,
+      table.excel-table td {
+        border-color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      table.excel-table thead {
+        display: table-header-group;
+      }
+
+      table.excel-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
 </head>
 <body>
-<main>
-<h1>Yangın Fazla Mesai Cetveli Oluşturucu</h1>
-<div id="drop"><b>Excel dosyasını buraya sürükleyin</b> veya tıklayıp seçin
-<small>Örn. Kasım_Yangın.xlsx — dosya tarayıcıda işlenir, hiçbir yere yüklenmez.</small>
-<input id="file" type="file" accept=".xlsx,.xls" hidden></div>
-<div id="out" hidden>
- <div class="card"><div class="row"><b>Ait olduğu ay / yıl:</b>
-  <select id="ay"></select><input id="yil" type="number" min="2000" max="2100" style="width:90px"><span id="kaynak" class="t"></span></div>
-  <div class="notes" id="notes" style="margin-top:8px"></div></div>
- <div class="card"><b>İmza bölümü</b> <span class="t">(elle yazılır; bu tarayıcıda hatırlanır)</span>
-  <div class="row" style="margin-top:8px">
-   <div class="f"><label>UYGUNDUR – uygun bulan teknik personel (ad soyad)</label><input id="uyg" type="text"></div>
-   <div class="f"><label>ONAYLAYAN – amirin adı soyadı</label><input id="onayAd" type="text"></div>
-   <div class="f"><label>ONAYLAYAN – amirin ünvanı</label><input id="onayUnvan" type="text"></div>
+
+  <!-- Tam Ekran Sürükle-Bırak Göstergesi -->
+  <div id="globalOverlay" class="global-drop-overlay">
+    <div>📂 Excel Dosyasını Buraya Bırakın</div>
+    <div style="font-size: 14px; font-weight: 400; margin-top: 8px;">Ay/Yıl ve personel cetvelleri otomatik ayrıştırılacak</div>
   </div>
-  <div class="t" style="margin-top:6px">İmzaların üstündeki tarih otomatik: <b id="tarih"></b> (ilgili aydan sonraki ayın ilk günü).</div></div>
- <div class="grid">
-  <div class="card"><div class="row"><input id="ara" type="search" placeholder="İsim ara…" style="flex:1;min-width:120px">
-   <button id="pr">Seçilenleri yazdır / PDF</button></div><div id="list"></div></div>
-  <div class="card"><div id="prevHead" class="row" style="margin-bottom:8px" hidden>
-    <span class="t" style="flex:1">Saat kutularını düzenleyebilir, ✕ ile günün saatini silebilirsiniz. Değişiklikler yazdırmaya yansır.</span>
-    <button id="reset" class="sec">Bu kişiyi orijinale döndür</button></div>
-   <div id="prev" class="sheet"><i>Önizleme için bir ada tıklayın.</i></div></div>
- </div>
-</div>
-</main>
-<div id="printArea"></div>
-<script>
-const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
-const up=s=>String(s==null?'':s).toLocaleUpperCase('tr-TR');
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const $=id=>document.getElementById(id);
-let S={groups:[],M:0,Y:2026,src:'',picked:new Set(),file:'',cur:null};
 
-// ---- Ay / yıl bulma
-function findMonth(t){const u=up(t);const h=AY.map((a,i)=>u.includes(up(a))?i:-1).filter(i=>i>=0);return h.length===1?h[0]:-1}
-function findYear(t){const m=String(t||'').match(/(?<!\d)(20\d{2})(?!\d)/);return m?+m[1]:0}
-const dim=()=>new Date(S.Y,S.M+1,0).getDate();
-const topOf=p=>Object.keys(p.saat).reduce((a,d)=>a+(+d<=dim()?p.saat[d]:0),0);
-const nextFirst=()=>{const d=new Date(S.Y,S.M+1,1),z=n=>String(n).padStart(2,'0');return `${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()}`};
+  <!-- Üst Kontrol Paneli -->
+  <header class="topbar">
+    <div class="brand">
+      <span>🔥 Fazla Mesai Cetvel Yazdırıcı</span>
+      <span class="badge">Akıllı Ayrıştırıcı</span>
+    </div>
 
-// ---- Sayfa okuma
-function parseSheet(ws,label){
-  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
-  const merges=ws['!merges']||[];
-  let title='';
-  for(let r=0;r<5&&!title;r++)for(const v of rows[r]||[])if(typeof v==='string'&&up(v).includes('FAZLA')){title=v;break}
-  const hr=rows.findIndex(r=>r&&r.some(v=>up(v).includes('ADI SOYADI')));
-  if(hr<0)return {label,title,people:[],bad:[],bands:{},maxDay:0,err:'“ADI SOYADI” başlık satırı bulunamadı'};
-  const nc=rows[hr].findIndex(v=>up(v).includes('ADI SOYADI'));
-  const dayCol={};rows[hr].forEach((v,c)=>{if(c>nc&&Number.isInteger(v)&&v>=1&&v<=31)dayCol[v]=c});
-  const band=d=>{const c=dayCol[d],r=hr-1;let v=(rows[r]||[])[c];
-    for(const m of merges)if(m.s.r<=r&&m.e.r>=r&&m.s.c<=c&&m.e.c>=c)v=(rows[m.s.r]||[])[m.s.c];return v};
-  const bands={};Object.keys(dayCol).forEach(d=>bands[d]=String(band(+d)||''));
-  const people=[],bad=[];
-  for(let r=hr+1;r<rows.length;r++){
-    const R=rows[r]||[];const ad=R[nc];
-    if(!Number.isFinite(R[0])||typeof ad!=='string'||!ad.trim())continue;
-    const saat={};let top=0;
-    for(const d in dayCol){const v=R[dayCol[d]];if(v==null||v==='')continue;
-      if(typeof v==='number'){if(v){saat[d]=v;top+=v}}else bad.push(ad.trim()+' – '+d+'. gün: “'+v+'”')}
-    if(top>0)people.push({ad:ad.trim(),unvan:String(R[nc+1]||'').trim(),saat,orig:{...saat}});
-  }
-  return {label,title,people,maxDay:Math.max(...Object.keys(dayCol).map(Number)),bands,bad};
-}
+    <div class="controls">
+      <div class="ctrl-group">
+        <label for="viewMode">Mod:</label>
+        <select id="viewMode">
+          <option value="individual" selected>Bireysel Personel Cetvelleri (Tek Tek)</option>
+          <option value="summary">İcmal Tabloları (Orijinal Sayfalar)</option>
+        </select>
+      </div>
 
-async function load(f){
-  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
-  const pick=k=>wb.SheetNames.find(n=>up(n).trim().startsWith(k));
-  S.groups=[];S.file=f.name;S.cur=null;
-  for(const [k,l] of [['MEMUR','Memurlar'],['ORMANCI','Ormancılar (O.M.M.)']]){const n=pick(k);if(n)S.groups.push(parseSheet(wb.Sheets[n],l))}
-  if(!S.groups.length){alert('“Memurlar” veya “Ormancılar” sayfası bulunamadı.');return}
-  const t=S.groups.map(g=>({m:findMonth(g.title),y:findYear(g.title)}));
-  const ok=t.find(x=>x.m>=0&&x.y);
-  if(ok){S.M=ok.m;S.Y=ok.y;S.src='sayfa başlığından okundu'}
-  else{const m=findMonth(f.name);S.M=m>=0?m:new Date().getMonth();
-    S.Y=findYear(f.name)||new Date(f.lastModified).getFullYear();
-    S.src=m>=0?'dosya adından tahmin edildi – lütfen doğrulayın':'bulunamadı – lütfen elle seçin'}
-  S.titleDiff=!!ok&&t.filter(x=>x.m>=0&&x.y).some(x=>x.m!==ok.m||x.y!==ok.y);
-  S.picked=new Set(S.groups.flatMap((g,gi)=>g.people.map((_,i)=>gi+'_'+i)));
-  $('out').hidden=false;$('ay').value=S.M;$('yil').value=S.Y;
-  $('prev').innerHTML='<i>Önizleme için bir ada tıklayın.</i>';$('prevHead').hidden=true;
-  refresh();
-}
+      <div class="ctrl-group">
+        <label for="monthSelect">Ay / Yıl:</label>
+        <select id="monthSelect">
+          <option value="1">Ocak</option>
+          <option value="2">Şubat</option>
+          <option value="3">Mart</option>
+          <option value="4">Nisan</option>
+          <option value="5">Mayıs</option>
+          <option value="6">Haziran</option>
+          <option value="7">Temmuz</option>
+          <option value="8">Ağustos</option>
+          <option value="9">Eylül</option>
+          <option value="10">Ekim</option>
+          <option value="11" selected>Kasım</option>
+          <option value="12">Aralık</option>
+        </select>
+        <select id="yearSelect"></select>
+        <span id="detectBadge" class="detect-badge hidden" title="Ay ve yıl bilgisinin nereden tespit edildiği"></span>
+      </div>
 
-function refresh(){
-  $('kaynak').textContent='('+S.src+')';$('tarih').textContent=nextFirst();
-  const d=dim(),n=[];
-  const add=(c,t)=>n.push(`<div class="${c}">${t}</div>`);
-  S.groups.forEach(g=>{
-    if(g.err)return add('warn',g.label+': '+g.err);
-    add('ok',`${g.label}: ${g.people.length} kişi, ${g.maxDay} günlük tablo`);
-    if(g.maxDay!==d)add('warn',`${g.label}: tabloda ${g.maxDay} gün var, ${AY[S.M]} ${S.Y} ayı ${d} gün çıkar – ay/yıl yanlış olabilir`);
-    const mis=[];for(let k=1;k<=g.maxDay&&k<=d;k++){const we=[0,6].includes(new Date(S.Y,S.M,k).getDay());
-      const b=g.bands[k]||'';if(b&&(b.includes('09')!==we))mis.push(k)}
-    if(mis.length)add('warn',`${g.label}: saat bandı (09:00/17:00) ile takvim uyuşmuyor: ${mis.join(', ')}. Resmî tatil değilse başlığı kontrol edin.`);
-    g.bad.forEach(b=>add('warn',esc(g.label+': sayı olmayan değer: '+b)));
-  });
-  if(S.titleDiff)add('warn','Sayfa başlıklarındaki ay/yıl birbirinden farklı.');
-  $('notes').innerHTML=n.join('');
-  renderList();renderPrev();
-}
+      <label class="ctrl-check" id="wrapHideZero" title="Günlük saati 0 olan kayıtları listeden gizler">
+        <input type="checkbox" id="chkHideZero" checked />
+        <span>0 Saatlikleri Gizle</span>
+      </label>
 
-const edited=p=>JSON.stringify(p.saat)!==JSON.stringify(p.orig);
-function renderList(){
-  const q=up($('ara').value.trim());let h='';
-  S.groups.forEach((g,gi)=>{
-    const idx=g.people.map((p,i)=>i).filter(i=>up(g.people[i].ad).includes(q));
-    if(!idx.length)return;
-    h+=`<div class="gh"><input type="checkbox" data-g="${gi}" ${idx.every(i=>S.picked.has(gi+'_'+i))?'checked':''}>${g.label} (${idx.length})</div>`;
-    idx.forEach(i=>{const p=g.people[i],k=gi+'_'+i;
-      h+=`<div class="person ${S.cur===k?'cur':''}"><input type="checkbox" data-k="${k}" ${S.picked.has(k)?'checked':''}>
-      <span class="n" data-v="${k}">${esc(p.ad)}${edited(p)?' <span title="Düzenlendi">✎</span>':''}<div class="t">${esc(p.unvan)}</div></span><b>${topOf(p)} sa</b></div>`});
-  });
-  $('list').innerHTML=h||'<i>Kayıt yok.</i>';
-}
+      <label class="ctrl-check" id="wrapWeekendShade" title="Cumartesi ve Pazar satırlarını hafif gri tonlar">
+        <input type="checkbox" id="chkWeekendShade" checked />
+        <span>Hafta Sonu Vurgusu</span>
+      </label>
+    </div>
 
-// ---- Cetvel (edit=true: önizleme, edit=false: yazdırma)
-function sheetHTML(p,edit){
-  const D=dim();let rows='',top=0;
-  for(let d=1;d<=D;d++){const dt=new Date(S.Y,S.M,d),v=p.saat[d]||'';top+=v||0;
-    const ch=(p.orig[d]||'')!==(v||'');
-    const cell=edit?`<input type="number" min="0" max="24" step="0.5" data-d="${d}" value="${v}">`:v;
-    rows+=`<tr class="${[0,6].includes(dt.getDay())?'we':''} ${edit&&ch?'ed':''}"><td>${d} ${AY[S.M]} ${S.Y} ${GUN[dt.getDay()]}</td><td class="c">${cell}</td><td></td>${edit?`<td class="nx">${v?`<button class="x" data-x="${d}" title="Bu günün saatini sil">✕</button>`:''}</td>`:''}</tr>`}
-  const extra=Object.keys(p.saat).some(d=>+d>D)?`<tr><td colspan="3" class="c b" style="color:#b00">UYARI: ayın gün sayısından fazla güne saat girilmiş!</td></tr>`:'';
-  const nb=s=>s?esc(s):'&nbsp;';
-  return `<div class="sheet"><table>
-  <tr><td colspan="3" class="c b">ORMAN YANGINLARIYLA MÜCADELE KAPSAMINDA YAPILAN FAZLA ÇALIŞMA CETVELİ</td></tr>
-  <tr><td>Personelin Adı Soyadı</td><td colspan="2" class="c">${esc(p.ad)}</td></tr>
-  <tr><td>Görev Unvanı</td><td colspan="2" class="c">${esc(p.unvan)}</td></tr>
-  <tr><td>Ait olduğu Ay / Yıl</td><td colspan="2" class="c">${AY[S.M]} ${S.Y}</td></tr>
-  <tr><th>Çalışılan Günler</th><th>Fazla Çalışılan Süre</th><th>Personelin İmzası</th></tr>
-  ${rows}<tr><td class="b" style="text-align:right">TOPLAM</td><td class="c b" id="tot">${top}</td><td></td></tr>${extra}</table>
-  <div class="foot r"><div>${nextFirst()}<br><b>UYGUNDUR</b><br>${nb($('uyg').value.trim())}</div></div>
-  <div class="foot m"><div>${nextFirst()}<br><b>ONAYLAYAN</b><br>${nb($('onayAd').value.trim())}<br>${nb($('onayUnvan').value.trim())}</div></div></div>`;
-}
-function renderPrev(){
-  const c=S.cur;if(!c){return}
-  const [g,i]=c.split('_');const p=S.groups[g]&&S.groups[g].people[i];if(!p){S.cur=null;return}
-  $('prevHead').hidden=false;$('prev').innerHTML=sheetHTML(p,true);
-}
+    <div class="actions">
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm,.xlsb,.ods" class="hidden" />
+      <button type="button" class="btn-secondary" id="btnOpenFile">📂 Excel Seç</button>
+      <button type="button" class="btn-print" id="btnPrintAll" disabled>🖨️ Tüm Cetvelleri Yazdır</button>
+    </div>
+  </header>
 
-// ---- Olaylar
-const drop=$('drop');
-drop.onclick=()=>$('file').click();
-$('file').onchange=e=>e.target.files[0]&&load(e.target.files[0]);
-['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
-['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];f&&load(f)});
-$('ay').innerHTML=AY.map((a,i)=>`<option value="${i}">${a}</option>`).join('');
-$('ay').onchange=()=>{S.M=+$('ay').value;S.src='elle seçildi';refresh()};
-$('yil').onchange=()=>{S.Y=+$('yil').value;S.src='elle seçildi';refresh()};
-$('ara').oninput=renderList;
+  <!-- Çelişki / Bilgi Uyarı Şeridi -->
+  <div id="alertBanner" class="alert-banner hidden">
+    <span id="alertText"></span>
+    <button type="button" style="background:transparent; color:#92400e; padding:2px 6px; font-size:12px;" onclick="document.getElementById('alertBanner').classList.add('hidden')">✕</button>
+  </div>
 
-// imza alanları: hatırla + önizlemeyi yenile
-['uyg','onayAd','onayUnvan'].forEach(id=>{
-  try{$(id).value=localStorage.getItem('yfm_'+id)||''}catch(e){}
-  $(id).addEventListener('input',()=>{try{localStorage.setItem('yfm_'+id,$(id).value)}catch(e){}renderPrev()});
-});
+  <!-- Ana Çalışma Alanı -->
+  <div class="workspace">
+    <!-- Sol Liste Paneli -->
+    <aside id="sidebar" class="sidebar hidden">
+      <div class="sidebar-header">
+        <div id="fileMeta" class="file-meta">Dosya yüklenmedi</div>
 
-$('list').addEventListener('click',e=>{
-  const t=e.target;
-  if(t.dataset.k){t.checked?S.picked.add(t.dataset.k):S.picked.delete(t.dataset.k);renderList()}
-  else if(t.dataset.g){S.groups[t.dataset.g].people.forEach((_,i)=>{const k=t.dataset.g+'_'+i;t.checked?S.picked.add(k):S.picked.delete(k)});renderList()}
-  else{const s=t.closest('[data-v]');if(s){S.cur=s.dataset.v;renderPrev();renderList()}}
-});
-const curP=()=>{const [g,i]=S.cur.split('_');return S.groups[g].people[i]};
-$('prev').addEventListener('input',e=>{
-  const d=e.target.dataset.d;if(!d||!S.cur)return;
-  const p=curP(),v=parseFloat(e.target.value);
-  if(isFinite(v)&&v>0)p.saat[d]=Math.min(v,24);else delete p.saat[d];
-  const row=e.target.closest('tr');row.classList.toggle('ed',(p.orig[d]||'')!==(p.saat[d]||''));
-  $('tot').textContent=topOf(p);
-});
-$('prev').addEventListener('change',()=>{if(S.cur){renderPrev();renderList()}});
-$('prev').addEventListener('click',e=>{
-  const x=e.target.closest('[data-x]');if(!x||!S.cur)return;
-  delete curP().saat[x.dataset.x];renderPrev();renderList();
-});
-$('reset').onclick=()=>{if(!S.cur)return;const p=curP();p.saat={...p.orig};renderPrev();renderList()};
-$('pr').onclick=()=>{
-  let h='';S.groups.forEach((g,gi)=>g.people.forEach((p,i)=>{if(S.picked.has(gi+'_'+i))h+=sheetHTML(p,false)}));
-  if(!h)return alert('Yazdırmak için en az bir kişi seçin.');
-  $('printArea').innerHTML=h;window.print();
-};
-</script>
+        <div id="categoryTabs" class="filter-tabs">
+          <button type="button" class="filter-tab active" data-cat="ALL">Tümü</button>
+          <button type="button" class="filter-tab" data-cat="Memurlar">Memurlar</button>
+          <button type="button" class="filter-tab" data-cat="Ormancılar">Ormancılar</button>
+        </div>
+
+        <div class="sidebar-tools">
+          <button type="button" id="btnSelectAll">Görünürleri Seç</button>
+          <button type="button" id="btnDeselectAll">Hiçbiri</button>
+        </div>
+
+        <input type="text" id="searchInput" class="search-input" placeholder="Personel veya sayfa ara..." />
+      </div>
+      <div id="itemList" class="sheet-list"></div>
+    </aside>
+
+    <!-- Önizleme Alanı -->
+    <main id="previewArea" class="preview-area">
+      <div id="dropzone" class="dropzone">
+        <div class="dropzone-icon">📑</div>
+        <h2>Yangın Fazla Mesai Excel Dosyasını Sürükleyip Bırakın</h2>
+        <p>
+          <strong>Kasım Yangın.xlsx</strong> gibi icmal dosyalarını bıraktığınızda sistem; sayfa üst başlıklarından, tarih sütunlarından ve dosya adından <strong>Ay / Yıl</strong> bilgisini otomatik tespit eder, boş şablon satırlarını temizler ve <strong>her personel için ayrı imza cetvelini</strong> tek seferde yazdırmaya hazırlar.
+        </p>
+        <div class="formats">.XLSX &bull; .XLS &bull; .XLSM &bull; .ODS</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const TURKISH_MONTHS = [
+      { num: 1, name: "Ocak", upper: "OCAK" },
+      { num: 2, name: "Şubat", upper: "ŞUBAT" },
+      { num: 3, name: "Mart", upper: "MART" },
+      { num: 4, name: "Nisan", upper: "NİSAN" },
+      { num: 5, name: "Mayıs", upper: "MAYIS" },
+      { num: 6, name: "Haziran", upper: "HAZİRAN" },
+      { num: 7, name: "Temmuz", upper: "TEMMUZ" },
+      { num: 8, name: "Ağustos", upper: "AĞUSTOS" },
+      { num: 9, name: "Eylül", upper: "EYLÜL" },
+      { num: 10, name: "Ekim", upper: "EKİM" },
+      { num: 11, name: "Kasım", upper: "KASIM" },
+      { num: 12, name: "Aralık", upper: "ARALIK" }
+    ];
+
+    const TURKISH_DAYS = [
+      "Pazar",
+      "Pazartesi",
+      "Salı",
+      "Çarşamba",
+      "Perşembe",
+      "Cuma",
+      "Cumartesi"
+    ];
+
+    const state = {
+      fileName: "",
+      month: new Date().getMonth() + 1,
+      year: new Date().getFullYear(),
+      detectSource: "",
+      categoryFilter: "ALL",
+      personnel: [], // { id, sheetName, siraNo, name, title, dailyHours: {1..31}, daySum, sheetTotal, hasManualTotalOnly, selected }
+      sheets: [],    // { index, name, merges, grid, maxRow, maxCol, selected }
+      signers: {
+        leftName: "Gökhan HAMZAÇEBİ",
+        leftTitle: "İşletme Müdür Yardımcısı",
+        rightName: "Mesut YÜKSEL",
+        rightTitle: "İşletme Müdürü"
+      },
+      restoreSelectionAfterPrint: null
+    };
+
+    // DOM Referansları
+    const fileInput = document.getElementById("fileInput");
+    const btnOpenFile = document.getElementById("btnOpenFile");
+    const btnPrintAll = document.getElementById("btnPrintAll");
+    const dropzone = document.getElementById("dropzone");
+    const globalOverlay = document.getElementById("globalOverlay");
+    const sidebar = document.getElementById("sidebar");
+    const fileMeta = document.getElementById("fileMeta");
+    const itemList = document.getElementById("itemList");
+    const previewArea = document.getElementById("previewArea");
+    const searchInput = document.getElementById("searchInput");
+    const viewModeEl = document.getElementById("viewMode");
+    const monthSelectEl = document.getElementById("monthSelect");
+    const yearSelectEl = document.getElementById("yearSelect");
+    const detectBadgeEl = document.getElementById("detectBadge");
+    const chkHideZero = document.getElementById("chkHideZero");
+    const chkWeekendShade = document.getElementById("chkWeekendShade");
+    const alertBanner = document.getElementById("alertBanner");
+    const alertText = document.getElementById("alertText");
+    const categoryTabs = document.getElementById("categoryTabs");
+
+    // Yıl seçeneklerini doldur (2024 - 2030)
+    (function initYears() {
+      const currentY = new Date().getFullYear();
+      for (let y = currentY - 2; y <= currentY + 3; y++) {
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.textContent = String(y);
+        if (y === currentY) opt.selected = true;
+        yearSelectEl.appendChild(opt);
+      }
+    })();
+
+    // Dosya Yükleme Olayları
+    btnOpenFile.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFile(e.target.files[0]);
+        fileInput.value = "";
+      }
+    });
+
+    // Pencere Geneli Sürükle-Bırak
+    let dragCounter = 0;
+    window.addEventListener("dragenter", (e) => {
+      e.preventDefault();
+      dragCounter++;
+      globalOverlay.classList.add("active");
+    });
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("dragleave", (e) => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        globalOverlay.classList.remove("active");
+      }
+    });
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      globalOverlay.classList.remove("active");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Kontrol Değişiklikleri
+    viewModeEl.addEventListener("change", () => {
+      const isInd = viewModeEl.value === "individual";
+      document.getElementById("wrapHideZero").classList.toggle("hidden", !isInd);
+      document.getElementById("wrapWeekendShade").classList.toggle("hidden", !isInd);
+      categoryTabs.classList.toggle("hidden", !isInd);
+      updatePrintPageSetup();
+      renderSidebar();
+      renderPreview();
+    });
+
+    monthSelectEl.addEventListener("change", () => {
+      state.month = parseInt(monthSelectEl.value, 10);
+      detectBadgeEl.textContent = "Manuel seçim";
+      renderPreview();
+    });
+
+    yearSelectEl.addEventListener("change", () => {
+      state.year = parseInt(yearSelectEl.value, 10);
+      detectBadgeEl.textContent = "Manuel seçim";
+      renderPreview();
+    });
+
+    chkHideZero.addEventListener("change", () => {
+      renderSidebar();
+      renderPreview();
+    });
+
+    chkWeekendShade.addEventListener("change", renderPreview);
+    searchInput.addEventListener("input", renderSidebar);
+
+    // Kategori Sekmeleri
+    categoryTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        categoryTabs.querySelectorAll(".filter-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.categoryFilter = btn.dataset.cat;
+        renderSidebar();
+        renderPreview();
+      });
+    });
+
+    // Görünürleri Seç / Bırak
+    document.getElementById("btnSelectAll").addEventListener("click", () => {
+      if (viewModeEl.value === "individual") {
+        getVisiblePersonnel().forEach((p) => (p.selected = true));
+      } else {
+        state.sheets.forEach((s) => (s.selected = true));
+      }
+      renderSidebar();
+      renderPreview();
+    });
+
+    document.getElementById("btnDeselectAll").addEventListener("click", () => {
+      if (viewModeEl.value === "individual") {
+        getVisiblePersonnel().forEach((p) => (p.selected = false));
+      } else {
+        state.sheets.forEach((s) => (s.selected = false));
+      }
+      renderSidebar();
+      renderPreview();
+    });
+
+    // Yazdırma İşlemleri
+    btnPrintAll.addEventListener("click", () => {
+      updatePrintPageSetup();
+      if (viewModeEl.value === "summary") applySummaryScaling();
+      window.print();
+    });
+
+    window.addEventListener("beforeprint", () => {
+      updatePrintPageSetup();
+      if (viewModeEl.value === "summary") applySummaryScaling();
+    });
+
+    window.addEventListener("afterprint", () => {
+      if (state.restoreSelectionAfterPrint) {
+        if (state.restoreSelectionAfterPrint.mode === "individual") {
+          state.personnel.forEach((p, idx) => {
+            p.selected = state.restoreSelectionAfterPrint.flags[idx];
+          });
+        } else {
+          state.sheets.forEach((s, idx) => {
+            s.selected = state.restoreSelectionAfterPrint.flags[idx];
+          });
+        }
+        state.restoreSelectionAfterPrint = null;
+        renderSidebar();
+        renderPreview();
+      }
+    });
+
+    // =========================================================================
+    // 4 KADEMELİ AY / YIL ALGILAMA MOTORU
+    // =========================================================================
+    function detectMonthAndYear(workbook, fileName) {
+      let headerMatch = null; // { month, year, rawText, sheetName }
+      let cellDateMatch = null; // { month, year, sheetName }
+      let fileMatch = null; // { month, year }
+
+      // 1. ÖNCELİK: Sayfa üst başlıkları (ilk 5 satır)
+      for (const sheetName of workbook.SheetNames) {
+        const ws = workbook.Sheets[sheetName];
+        if (!ws || !ws["!ref"]) continue;
+        const range = XLSX.utils.decode_range(ws["!ref"]);
+        const maxR = Math.min(range.e.r, 4);
+        const maxC = Math.min(range.e.c, 15);
+
+        for (let r = range.s.r; r <= maxR; r++) {
+          for (let c = range.s.c; c <= maxC; c++) {
+            const cell = ws[XLSX.utils.encode_cell({ r, c })];
+            if (!cell || cell.v === undefined || cell.v === null) continue;
+            const rawStr = String(cell.w || cell.v).trim();
+            if (!rawStr) continue;
+
+            const norm = rawStr
+              .toLocaleUpperCase("tr-TR")
+              .replace(/\s+/g, " ");
+
+            // Yıl yakala (2020-2039)
+            const yearM = norm.match(/\b(20[2-3]\d)\b/);
+            // Ay adı yakala
+            for (const mObj of TURKISH_MONTHS) {
+              const regex = new RegExp(`(^|[^A-ZÇĞİÖŞÜ])${mObj.upper}([^A-ZÇĞİÖŞÜ]|$)`);
+              if (regex.test(norm)) {
+                if (!headerMatch) {
+                  headerMatch = {
+                    month: mObj.num,
+                    year: yearM ? parseInt(yearM[1], 10) : null,
+                    rawText: rawStr,
+                    sheetName
+                  };
+                }
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // 2. ÖNCELİK: Gün sütunlarındaki / hücrelerindeki gerçek Excel tarihleri (Date objeleri)
+      for (const sheetName of workbook.SheetNames) {
+        const ws = workbook.Sheets[sheetName];
+        if (!ws || !ws["!ref"]) continue;
+        const range = XLSX.utils.decode_range(ws["!ref"]);
+        const maxR = Math.min(range.e.r, 10);
+        const maxC = Math.min(range.e.c, 40);
+
+        for (let r = range.s.r; r <= maxR; r++) {
+          for (let c = range.s.c; c <= maxC; c++) {
+            const cell = ws[XLSX.utils.encode_cell({ r, c })];
+            if (!cell) continue;
+            if (cell.v instanceof Date && !isNaN(cell.v.getTime())) {
+              const dt = cell.v;
+              if (!cellDateMatch) {
+                cellDateMatch = {
+                  month: dt.getMonth() + 1,
+                  year: dt.getFullYear(),
+                  sheetName
+                };
+              }
+            }
+          }
+        }
+      }
+
+      // 3. ÖNCELİK: Dosya adından ay ve yıl analizi
+      const normFile = fileName
+        .toLocaleUpperCase("tr-TR")
+        .replace(/[_\-.]+/g, " ")
+        .replace(/\s+/g, " ");
+      const fileYearM = normFile.match(/\b(20[2-3]\d)\b/);
+      for (const mObj of TURKISH_MONTHS) {
+        const regex = new RegExp(`(^|[^A-ZÇĞİÖŞÜ])${mObj.upper}([^A-ZÇĞİÖŞÜ]|$)`);
+        if (regex.test(normFile)) {
+          fileMatch = {
+            month: mObj.num,
+            year: fileYearM ? parseInt(fileYearM[1], 10) : null
+          };
+          break;
+        }
+      }
+
+      // Karar ve Çelişki Kontrolü
+      const currentYear = new Date().getFullYear();
+      let finalMonth = new Date().getMonth() + 1;
+      let finalYear = currentYear;
+      let sourceLabel = "Varsayılan sistem tarihi";
+      let warningMsg = "";
+
+      if (headerMatch) {
+        finalMonth = headerMatch.month;
+        finalYear = headerMatch.year || (cellDateMatch && cellDateMatch.year) || (fileMatch && fileMatch.year) || currentYear;
+        sourceLabel = `Sayfa başlığından (${headerMatch.sheetName})`;
+
+        if (cellDateMatch && cellDateMatch.month !== headerMatch.month) {
+          const hName = TURKISH_MONTHS.find((x) => x.num === headerMatch.month)?.name;
+          const cName = TURKISH_MONTHS.find((x) => x.num === cellDateMatch.month)?.name;
+          warningMsg = `Dikkat: "${headerMatch.sheetName}" sayfasının başlığında "${hName}" yazarken tarih hücrelerinde "${cName}" tarihi bulundu. Başlıktaki "${hName} ${finalYear}" esas alındı; gerekirse üst çubuktan değiştirebilirsiniz.`;
+        }
+      } else if (cellDateMatch) {
+        finalMonth = cellDateMatch.month;
+        finalYear = cellDateMatch.year || currentYear;
+        sourceLabel = `Tarih sütunundan (${cellDateMatch.sheetName})`;
+      } else if (fileMatch) {
+        finalMonth = fileMatch.month;
+        finalYear = fileMatch.year || currentYear;
+        sourceLabel = "Dosya adından";
+      }
+
+      return { month: finalMonth, year: finalYear, sourceLabel, warningMsg };
+    }
+
+    // =========================================================================
+    // EXCEL OKUMA VE PERSONEL / İCMAL AYRIŞTIRMA
+    // =========================================================================
+    function handleFile(file) {
+      if (typeof XLSX === "undefined") {
+        alert("Excel okuma kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, {
+            type: "array",
+            cellStyles: true,
+            cellDates: true,
+            cellNF: true
+          });
+
+          state.fileName = file.name;
+
+          // 1. Ay & Yıl Tespiti
+          const detected = detectMonthAndYear(workbook, file.name);
+          state.month = detected.month;
+          state.year = detected.year;
+          state.detectSource = detected.sourceLabel;
+
+          monthSelectEl.value = String(state.month);
+          if (![...yearSelectEl.options].some((o) => o.value === String(state.year))) {
+            const opt = document.createElement("option");
+            opt.value = String(state.year);
+            opt.textContent = String(state.year);
+            yearSelectEl.appendChild(opt);
+          }
+          yearSelectEl.value = String(state.year);
+
+          detectBadgeEl.textContent = detected.sourceLabel;
+          detectBadgeEl.classList.remove("hidden");
+
+          if (detected.warningMsg) {
+            alertText.textContent = detected.warningMsg;
+            alertBanner.classList.remove("hidden");
+          } else {
+            alertBanner.classList.add("hidden");
+          }
+
+          // 2. Sayfaları ve Personel Kayıtlarını Ayrıştır
+          state.sheets = [];
+          state.personnel = [];
+
+          workbook.SheetNames.forEach((sheetName, idx) => {
+            const ws = workbook.Sheets[sheetName];
+            const parsedSheet = parseWorksheetGrid(ws);
+            if (parsedSheet.maxRow >= 0 && parsedSheet.maxCol >= 0) {
+              state.sheets.push({
+                index: idx,
+                name: sheetName,
+                merges: parsedSheet.merges,
+                grid: parsedSheet.grid,
+                maxRow: parsedSheet.maxRow,
+                maxCol: parsedSheet.maxCol,
+                selected: true
+              });
+
+              extractSignersFromGrid(parsedSheet.grid);
+              const extractedPeople = extractPersonnelFromGrid(parsedSheet.grid, sheetName);
+              state.personnel.push(...extractedPeople);
+            }
+          });
+
+          // Mükerrer boş kayıtları temizle (örn: CAFER YILDIZ hem satır 26'da 90 saat, hem satır 50'de 0 saat varsa)
+          deduplicatePersonnel();
+
+          // Eğer personel bulunamadıysa otomatik İcmal Tabloları moduna geç
+          if (state.personnel.length === 0) {
+            viewModeEl.value = "summary";
+            document.getElementById("wrapHideZero").classList.add("hidden");
+            document.getElementById("wrapWeekendShade").classList.add("hidden");
+            categoryTabs.classList.add("hidden");
+          } else {
+            viewModeEl.value = "individual";
+            document.getElementById("wrapHideZero").classList.remove("hidden");
+            document.getElementById("wrapWeekendShade").classList.remove("hidden");
+            categoryTabs.classList.remove("hidden");
+          }
+
+          buildCategoryTabs();
+          sidebar.classList.remove("hidden");
+          updatePrintPageSetup();
+          renderSidebar();
+          renderPreview();
+        } catch (err) {
+          console.error(err);
+          alert("Excel dosyası okunurken hata oluştu: " + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // Çalışma Sayfasını Gerçek Veri Sınırlarıyla Matrise Çevir
+    function parseWorksheetGrid(ws) {
+      if (!ws || !ws["!ref"]) {
+        return { merges: [], grid: [], maxRow: -1, maxCol: -1 };
+      }
+
+      const range = XLSX.utils.decode_range(ws["!ref"]);
+      const merges = ws["!merges"] || [];
+
+      let actualMaxRow = -1;
+      let actualMaxCol = -1;
+
+      for (let r = range.s.r; r <= range.e.r; r++) {
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          const cell = ws[XLSX.utils.encode_cell({ r, c })];
+          if (cell && cell.v !== undefined && cell.v !== null && String(cell.v).trim() !== "") {
+            if (r > actualMaxRow) actualMaxRow = r;
+            if (c > actualMaxCol) actualMaxCol = c;
+          }
+        }
+      }
+
+      merges.forEach((m) => {
+        if (m.s.r <= actualMaxRow && m.s.c <= actualMaxCol) {
+          if (m.e.r > actualMaxRow) actualMaxRow = m.e.r;
+          if (m.e.c > actualMaxCol) actualMaxCol = m.e.c;
+        }
+      });
+
+      if (actualMaxRow < 0 || actualMaxCol < 0) {
+        return { merges: [], grid: [], maxRow: -1, maxCol: -1 };
+      }
+
+      const grid = [];
+      for (let r = 0; r <= actualMaxRow; r++) {
+        const rowArr = [];
+        for (let c = 0; c <= actualMaxCol; c++) {
+          const cell = ws[XLSX.utils.encode_cell({ r, c })];
+          let text = "";
+          let rawVal = null;
+          let isNumber = false;
+          let isBold = false;
+
+          if (cell) {
+            rawVal = cell.v;
+            if (cell.v instanceof Date && !isNaN(cell.v.getTime())) {
+              text = cell.v.toLocaleDateString("tr-TR");
+            } else if (cell.w !== undefined && cell.w !== null) {
+              text = String(cell.w);
+            } else if (cell.v !== undefined && cell.v !== null) {
+              text = String(cell.v);
+            }
+
+            if (cell.t === "n") isNumber = true;
+            if (cell.s && cell.s.font && cell.s.font.bold) isBold = true;
+          }
+
+          rowArr.push({ text, rawVal, isNumber, isBold });
+        }
+        grid.push(rowArr);
+      }
+
+      return { merges, grid, maxRow: actualMaxRow, maxCol: actualMaxCol };
+    }
+
+    // Matristen İmza Sahiplerini Otomatik Yakala
+    function extractSignersFromGrid(grid) {
+      for (let r = Math.max(0, grid.length - 12); r < grid.length - 1; r++) {
+        for (let c = 0; c < grid[r].length; c++) {
+          const titleBelow = (grid[r + 1]?.[c]?.text || "").trim();
+          const nameAbove = (grid[r]?.[c]?.text || "").trim();
+          if (titleBelow.toLocaleLowerCase("tr-TR").includes("müdür yardımcısı") && nameAbove) {
+            state.signers.leftName = nameAbove;
+            state.signers.leftTitle = titleBelow;
+          }
+          if (titleBelow.toLocaleLowerCase("tr-TR") === "işletme müdürü" && nameAbove) {
+            state.signers.rightName = nameAbove;
+            state.signers.rightTitle = titleBelow;
+          }
+        }
+      }
+    }
+
+    // Matristen Personel ve Günlük Fazla Çalışma Saatlerini Çıkar
+    function extractPersonnelFromGrid(grid, sheetName) {
+      const results = [];
+      let headerRowIdx = -1;
+      let nameCol = 1;
+      let titleCol = 2;
+      const dayColMap = {}; // dayNumber (1..31) -> colIndex
+
+      // Başlık satırını bul ("ADI SOYADI" ve gün numaraları/tarihleri)
+      for (let r = 0; r < Math.min(grid.length, 10); r++) {
+        let foundNameHeader = false;
+        const tempDayMap = {};
+
+        for (let c = 0; c < grid[r].length; c++) {
+          const cell = grid[r][c];
+          const upper = (cell.text || "").toLocaleUpperCase("tr-TR").trim();
+
+          if (upper.includes("ADI SOYADI") || upper === "ADI" || upper === "PERSONELİN ADI SOYADI") {
+            foundNameHeader = true;
+            nameCol = c;
+          } else if (upper.includes("ÜNVAN") || upper.includes("UNVAN")) {
+            titleCol = c;
+          }
+
+          // Gün numarası veya Date objesi mi? (Sütun >= 3 olmalı ki Sıra No ile karışmasın)
+          if (c >= 3) {
+            if (cell.rawVal instanceof Date && !isNaN(cell.rawVal.getTime())) {
+              const dayNum = cell.rawVal.getDate();
+              if (!tempDayMap[dayNum]) tempDayMap[dayNum] = c;
+            } else if (typeof cell.rawVal === "number" && Number.isInteger(cell.rawVal) && cell.rawVal >= 1 && cell.rawVal <= 31) {
+              // Not: Ormancılar sayfasında AI4 hücresinde artık kalmış "33" var, 1..31 sınırı onu otomatik eler
+              if (!tempDayMap[cell.rawVal]) tempDayMap[cell.rawVal] = c;
+            }
+          }
+        }
+
+        if (foundNameHeader && Object.keys(tempDayMap).length >= 25) {
+          headerRowIdx = r;
+          Object.assign(dayColMap, tempDayMap);
+          break;
+        }
+      }
+
+      if (headerRowIdx === -1) return results;
+
+      const maxDayCol = Math.max(...Object.values(dayColMap));
+
+      // Personel satırlarını tara
+      for (let r = headerRowIdx + 1; r < grid.length; r++) {
+        const siraRaw = grid[r][0]?.rawVal;
+        const rawName = (grid[r][nameCol]?.text || "").trim();
+        const rawTitle = (grid[r][titleCol]?.text || "").trim();
+
+        const upperName = rawName.toLocaleUpperCase("tr-TR");
+        // Dipnot veya imza bloğuna geldiysek döngüyü bitir
+        if (
+          upperName.includes("DİKKAT EDİLECEK") ||
+          upperName.includes("MÜDÜR") ||
+          upperName.includes("KOORDİNATÖR")
+        ) {
+          break;
+        }
+
+        // Boş şablon satırlarını (adı olmayan satırları) atla
+        if (!rawName || rawName.length < 3) continue;
+        // Sıra numarası yoksa atla
+        if (siraRaw === null || siraRaw === undefined || String(siraRaw).trim() === "") continue;
+
+        const dailyHours = {};
+        let daySum = 0;
+
+        for (let d = 1; d <= 31; d++) {
+          const colIdx = dayColMap[d];
+          if (colIdx !== undefined) {
+            const val = grid[r][colIdx]?.rawVal;
+            const num = typeof val === "number" && !isNaN(val) ? val : parseFloat(String(val || "").replace(",", "."));
+            const cleanNum = !isNaN(num) && num > 0 ? num : 0;
+            dailyHours[d] = cleanNum;
+            daySum += cleanNum;
+          } else {
+            dailyHours[d] = 0;
+          }
+        }
+
+        // Gün sütunlarının sağındaki ilk sayısal toplam sütununu oku (Memurlar'da AK, Ormancılar'da AJ)
+        let sheetTotal = 0;
+        for (let c = maxDayCol + 1; c < Math.min(grid[r].length, maxDayCol + 6); c++) {
+          const v = grid[r][c]?.rawVal;
+          if (typeof v === "number" && !isNaN(v)) {
+            sheetTotal = v;
+            break;
+          }
+        }
+
+        const hasManualTotalOnly = daySum === 0 && sheetTotal > 0;
+
+        results.push({
+          id: `${sheetName}-${r}`,
+          sheetName,
+          siraNo: siraRaw,
+          name: rawName,
+          title: rawTitle || (sheetName === "Ormancılar" ? "O.M.M." : "Memur"),
+          dailyHours,
+          daySum,
+          sheetTotal: sheetTotal || daySum,
+          hasManualTotalOnly,
+          selected: true
+        });
+      }
+
+      return results;
+    }
+
+    // Aynı sayfada hem dolu hem boş (0 saat) kaydı olan kişilerin boş kopyasını temizle
+    function deduplicatePersonnel() {
+      const hasPositiveMap = new Set();
+      state.personnel.forEach((p) => {
+        if (p.daySum > 0 || p.sheetTotal > 0) {
+          hasPositiveMap.add(`${p.sheetName}::${p.name.toLocaleUpperCase("tr-TR")}`);
+        }
+      });
+
+      state.personnel = state.personnel.filter((p) => {
+        const key = `${p.sheetName}::${p.name.toLocaleUpperCase("tr-TR")}`;
+        if (p.daySum === 0 && p.sheetTotal === 0 && hasPositiveMap.has(key)) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function buildCategoryTabs() {
+      const sheetNames = [...new Set(state.personnel.map((p) => p.sheetName))];
+      categoryTabs.innerHTML = `<button type="button" class="filter-tab active" data-cat="ALL">Tümü (${state.personnel.length})</button>`;
+      sheetNames.forEach((sn) => {
+        const count = state.personnel.filter((p) => p.sheetName === sn).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-tab";
+        btn.dataset.cat = sn;
+        btn.textContent = `${sn} (${count})`;
+        categoryTabs.appendChild(btn);
+      });
+
+      state.categoryFilter = "ALL";
+      categoryTabs.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          categoryTabs.querySelectorAll(".filter-tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.categoryFilter = btn.dataset.cat;
+          renderSidebar();
+          renderPreview();
+        });
+      });
+    }
+
+    function getVisiblePersonnel() {
+      const hideZero = chkHideZero.checked;
+      const query = searchInput.value.trim().toLocaleLowerCase("tr-TR");
+
+      return state.personnel.filter((p) => {
+        if (state.categoryFilter !== "ALL" && p.sheetName !== state.categoryFilter) return false;
+        if (hideZero && p.daySum === 0 && !p.hasManualTotalOnly) return false;
+        if (query) {
+          const hay = `${p.name} ${p.title} ${p.sheetName}`.toLocaleLowerCase("tr-TR");
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // SOL LİSTE PANELİ
+    // =========================================================================
+    function renderSidebar() {
+      itemList.innerHTML = "";
+
+      if (viewModeEl.value === "individual") {
+        const visibleList = getVisiblePersonnel();
+        const selectedVisible = visibleList.filter((p) => p.selected);
+
+        fileMeta.textContent = `${state.fileName} — ${selectedVisible.length}/${visibleList.length} personel seçili`;
+        btnPrintAll.disabled = selectedVisible.length === 0;
+        btnPrintAll.textContent = selectedVisible.length > 0
+          ? `🖨️ Seçili Cetvelleri Yazdır (${selectedVisible.length} Sayfa)`
+          : "🖨️ Personel Seçin";
+
+        visibleList.forEach((person, idx) => {
+          const item = document.createElement("div");
+          item.className = "sheet-item";
+
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.checked = person.selected;
+          chk.addEventListener("change", () => {
+            person.selected = chk.checked;
+            renderSidebar();
+            renderPreview();
+          });
+
+          const pillClass = person.sheetName.toLocaleLowerCase("tr-TR").includes("orman")
+            ? "pill-ormanci"
+            : "pill-memur";
+
+          const extraBadge = person.hasManualTotalOnly
+            ? `<span class="pill pill-warn" title="Gün dağılımı boş, toplam sütununda ${person.sheetTotal} saat var">Sadece Toplam: ${person.sheetTotal}s</span>`
+            : `<span><strong>${person.daySum}</strong> saat</span>`;
+
+          const info = document.createElement("div");
+          info.className = "sheet-info";
+          info.innerHTML = `
+            <div class="sheet-title" title="${escapeHtml(person.name)}">${idx + 1}. ${escapeHtml(person.name)}</div>
+            <div class="sheet-stats">
+              <span class="pill ${pillClass}">${escapeHtml(person.sheetName)}</span>
+              <span>${escapeHtml(person.title)}</span>
+              <span>&bull;</span>
+              ${extraBadge}
+            </div>
+          `;
+          info.addEventListener("click", () => {
+            const el = document.getElementById(`person-page-${person.id}`);
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+
+          const btnOne = document.createElement("button");
+          btnOne.type = "button";
+          btnOne.className = "btn-single-print";
+          btnOne.title = "Sadece bu personelin cetvelini yazdır";
+          btnOne.textContent = "🖨️";
+          btnOne.addEventListener("click", () => {
+            state.restoreSelectionAfterPrint = {
+              mode: "individual",
+              flags: state.personnel.map((p) => p.selected)
+            };
+            state.personnel.forEach((p) => (p.selected = p.id === person.id));
+            renderPreview();
+            updatePrintPageSetup();
+            window.print();
+          });
+
+          item.appendChild(chk);
+          item.appendChild(info);
+          item.appendChild(btnOne);
+          itemList.appendChild(item);
+        });
+      } else {
+        // İcmal Tabloları Modu
+        const query = searchInput.value.trim().toLocaleLowerCase("tr-TR");
+        const selectedSheets = state.sheets.filter((s) => s.selected);
+
+        fileMeta.textContent = `${state.fileName} — ${selectedSheets.length}/${state.sheets.length} icmal sayfası`;
+        btnPrintAll.disabled = selectedSheets.length === 0;
+        btnPrintAll.textContent = selectedSheets.length > 0
+          ? `🖨️ İcmal Sayfalarını Yazdır (${selectedSheets.length})`
+          : "🖨️ Sayfa Seçin";
+
+        state.sheets.forEach((sheet, idx) => {
+          if (query && !sheet.name.toLocaleLowerCase("tr-TR").includes(query)) return;
+
+          const item = document.createElement("div");
+          item.className = "sheet-item";
+
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.checked = sheet.selected;
+          chk.addEventListener("change", () => {
+            sheet.selected = chk.checked;
+            renderSidebar();
+            renderPreview();
+          });
+
+          const info = document.createElement("div");
+          info.className = "sheet-info";
+          info.innerHTML = `
+            <div class="sheet-title">${idx + 1}. ${escapeHtml(sheet.name)}</div>
+            <div class="sheet-stats">${sheet.maxRow + 1} satır &times; ${sheet.maxCol + 1} sütun</div>
+          `;
+          info.addEventListener("click", () => {
+            const el = document.getElementById(`sheet-box-${sheet.index}`);
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+
+          const btnOne = document.createElement("button");
+          btnOne.type = "button";
+          btnOne.className = "btn-single-print";
+          btnOne.textContent = "🖨️";
+          btnOne.addEventListener("click", () => {
+            state.restoreSelectionAfterPrint = {
+              mode: "summary",
+              flags: state.sheets.map((s) => s.selected)
+            };
+            state.sheets.forEach((s) => (s.selected = s.index === sheet.index));
+            renderPreview();
+            updatePrintPageSetup();
+            applySummaryScaling();
+            window.print();
+          });
+
+          item.appendChild(chk);
+          item.appendChild(info);
+          item.appendChild(btnOne);
+          itemList.appendChild(item);
+        });
+      }
+    }
+
+    // =========================================================================
+    // ÖNİZLEME OLUŞTURMA (BİREYSEL CETVEL & İCMAL TABLOSU)
+    // =========================================================================
+    function renderPreview() {
+      previewArea.innerHTML = "";
+
+      if (viewModeEl.value === "individual") {
+        const toRender = getVisiblePersonnel().filter((p) => p.selected);
+        if (toRender.length === 0) {
+          previewArea.innerHTML = `
+            <div style="margin:auto; color:#475569; font-size:14.5px; background:#fff; padding:24px 32px; border-radius:12px; border:1px solid #cbd5e1;">
+              Yazdırılacak personel bulunamadı veya sol listeden seçim yapılmadı.
+            </div>
+          `;
+          return;
+        }
+
+        const monthObj = TURKISH_MONTHS.find((m) => m.num === state.month) || TURKISH_MONTHS[10];
+        const daysInMonth = new Date(state.year, state.month, 0).getDate();
+        const shadeWeekend = chkWeekendShade.checked;
+
+        toRender.forEach((person, idx) => {
+          const page = document.createElement("section");
+          page.id = `person-page-${person.id}`;
+          page.className = "person-page" + (idx > 0 ? " page-break" : "");
+
+          let dayRowsHtml = "";
+          let computedSum = 0;
+
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dt = new Date(state.year, state.month - 1, d);
+            const dayOfWeek = dt.getDay(); // 0: Pazar, 6: Cumartesi
+            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+            const dateFormatted = `${String(d).padStart(2, "0")}.${String(state.month).padStart(2, "0")}.${state.year} ${TURKISH_DAYS[dayOfWeek]}`;
+
+            const hrs = person.dailyHours[d] || 0;
+            computedSum += hrs;
+
+            dayRowsHtml += `
+              <tr class="person-day-row${shadeWeekend && isWeekend ? " weekend" : ""}">
+                <td class="align-left">${dateFormatted}</td>
+                <td class="align-center">${hrs}</td>
+                <td></td>
+              </tr>
+            `;
+          }
+
+          const finalTotal = computedSum > 0 ? computedSum : person.sheetTotal;
+
+          page.innerHTML = `
+            <table class="person-form-table">
+              <thead>
+                <tr>
+                  <th colspan="3" class="person-form-title">
+                    ORMAN YANGINLARIYLA MÜCADELE KAPSAMINDA YAPILAN FAZLA ÇALIŞMA CETVELİ
+                  </th>
+                </tr>
+                <tr>
+                  <td class="person-meta-label">Personelin Adı Soyadı</td>
+                  <td colspan="2" class="person-meta-val">${escapeHtml(person.name)}</td>
+                </tr>
+                <tr>
+                  <td class="person-meta-label">Görev Unvanı</td>
+                  <td colspan="2" class="person-meta-val">${escapeHtml(person.title)}</td>
+                </tr>
+                <tr>
+                  <td class="person-meta-label">Ait olduğu Ay / Yıl</td>
+                  <td colspan="2" class="person-meta-val">${monthObj.name} ${state.year}</td>
+                </tr>
+                <tr class="person-col-header">
+                  <th style="width: 44%;">Çalışılan Günler</th>
+                  <th style="width: 28%;">Fazla Çalışılan Süre</th>
+                  <th style="width: 28%;">Personelin İmzası</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${dayRowsHtml}
+                <tr class="person-total-row">
+                  <td class="align-right">TOPLAM</td>
+                  <td class="align-center">${finalTotal}</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="person-approval">
+              <div class="approval-box">
+                <div class="status">UYGUNDUR</div>
+                <div class="signer-name">${escapeHtml(state.signers.leftName)}</div>
+                <div class="signer-title">${escapeHtml(state.signers.leftTitle)}</div>
+              </div>
+              <div class="approval-box">
+                <div class="status">ONAYLANAN</div>
+                <div class="signer-name">${escapeHtml(state.signers.rightName)}</div>
+                <div class="signer-title">${escapeHtml(state.signers.rightTitle)}</div>
+              </div>
+            </div>
+          `;
+
+          previewArea.appendChild(page);
+        });
+      } else {
+        // İcmal Tabloları (Orijinal Excel Sayfaları)
+        const selectedSheets = state.sheets.filter((s) => s.selected);
+        if (selectedSheets.length === 0) {
+          previewArea.innerHTML = `
+            <div style="margin:auto; color:#475569; font-size:14.5px; background:#fff; padding:24px 32px; border-radius:12px; border:1px solid #cbd5e1;">
+              Sol listeden yazdırılacak icmal sayfası seçin.
+            </div>
+          `;
+          return;
+        }
+
+        selectedSheets.forEach((sheet, idx) => {
+          const container = document.createElement("section");
+          container.id = `sheet-box-${sheet.index}`;
+          container.className = "sheet-container" + (idx > 0 ? " page-break" : "");
+
+          const headerBar = document.createElement("div");
+          headerBar.className = "sheet-header-bar";
+          headerBar.innerHTML = `
+            <strong>${escapeHtml(sheet.name)}</strong>
+            <span>${escapeHtml(state.fileName)} &bull; Sayfa ${idx + 1} / ${selectedSheets.length}</span>
+          `;
+          container.appendChild(headerBar);
+          container.appendChild(buildSummaryHtmlTable(sheet, 4));
+          previewArea.appendChild(container);
+        });
+
+        applySummaryScaling();
+      }
+    }
+
+    function buildSummaryHtmlTable(sheet, repeatHeaderCount) {
+      const table = document.createElement("table");
+      table.className = "excel-table";
+
+      const mergeStartMap = new Map();
+      const skipSet = new Set();
+
+      sheet.merges.forEach((m) => {
+        const rowspan = m.e.r - m.s.r + 1;
+        const colspan = m.e.c - m.s.c + 1;
+        mergeStartMap.set(`${m.s.r},${m.s.c}`, { rowspan, colspan });
+
+        for (let r = m.s.r; r <= m.e.r; r++) {
+          for (let c = m.s.c; c <= m.e.c; c++) {
+            if (r !== m.s.r || c !== m.s.c) skipSet.add(`${r},${c}`);
+          }
+        }
+      });
+
+      let safeHeaderRows = Math.min(repeatHeaderCount, sheet.maxRow + 1);
+      sheet.merges.forEach((m) => {
+        if (m.s.r < safeHeaderRows && m.e.r >= safeHeaderRows) {
+          safeHeaderRows = m.e.r + 1;
+        }
+      });
+
+      const thead = safeHeaderRows > 0 ? document.createElement("thead") : null;
+      const tbody = document.createElement("tbody");
+
+      for (let r = 0; r <= sheet.maxRow; r++) {
+        const tr = document.createElement("tr");
+        const isHeaderRow = r < safeHeaderRows;
+
+        for (let c = 0; c <= sheet.maxCol; c++) {
+          const key = `${r},${c}`;
+          if (skipSet.has(key)) continue;
+
+          const cellData = sheet.grid[r][c];
+          const cellEl = document.createElement(isHeaderRow ? "th" : "td");
+
+          const mergeInfo = mergeStartMap.get(key);
+          if (mergeInfo) {
+            if (mergeInfo.rowspan > 1) cellEl.rowSpan = mergeInfo.rowspan;
+            if (mergeInfo.colspan > 1) cellEl.colSpan = mergeInfo.colspan;
+          }
+
+          cellEl.textContent = cellData.text;
+
+          if (isHeaderRow || (mergeInfo && mergeInfo.colspan > 1 && r <= 3)) {
+            cellEl.classList.add("align-center");
+          } else if (cellData.isNumber) {
+            cellEl.classList.add("align-right");
+          } else {
+            cellEl.classList.add("align-left");
+          }
+
+          if (cellData.isBold) cellEl.classList.add("cell-bold");
+          tr.appendChild(cellEl);
+        }
+
+        if (isHeaderRow && thead) thead.appendChild(tr);
+        else tbody.appendChild(tr);
+      }
+
+      if (thead) table.appendChild(thead);
+      table.appendChild(tbody);
+      return table;
+    }
+
+    function updatePrintPageSetup() {
+      const isInd = viewModeEl.value === "individual";
+      document.getElementById("dynamic-print-style").textContent = isInd
+        ? `@page { size: A4 portrait; margin: 7mm 10mm; }`
+        : `@page { size: A4 landscape; margin: 8mm; }`;
+    }
+
+    function applySummaryScaling() {
+      const printableWidthPx = (297 - 16) * 3.7795275591 - 4;
+      document.querySelectorAll(".sheet-container").forEach((container) => {
+        const table = container.querySelector("table.excel-table");
+        if (!table) return;
+        table.style.zoom = "1";
+        const naturalWidth = table.scrollWidth;
+        if (naturalWidth > printableWidthPx) {
+          const scale = Math.max(0.25, printableWidthPx / naturalWidth);
+          table.style.zoom = scale.toFixed(4);
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
 </body>
 </html>
