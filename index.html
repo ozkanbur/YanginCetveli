@@ -4,11 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Özkan KANBUR — Türk Mühendisliğinin Dijital Gücü | Fazla Mesai Cetvel Yazdırıcı</title>
-  <!-- SheetJS (Birincil + Yedek CDN) -->
+  <!-- SheetJS (Okuma & Eski .xls/.ods Yedeği) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
     if (typeof XLSX === 'undefined') {
       document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');
+    }
+  </script>
+  <!-- JSZip (.xlsx / .xlsm Stil & Formül Koruyan XML Cerrahisi) -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script>
+    if (typeof JSZip === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>');
     }
   </script>
   <style id="dynamic-print-style">
@@ -627,7 +634,7 @@
     }
 
     /* ============================================================
-       SAF A4 PERSONEL CETVELİ KAĞIDI (275mm GÜVENLİ DİKEY DENGE)
+       SAF A4 PERSONEL CETVELİ KAĞIDI (277mm GÜVENLİ DİKEY DENGE)
        Tek Tip Resmî Yazışma Tipografisi: Times New Roman + tabular-nums
        ============================================================ */
     .person-page {
@@ -750,7 +757,7 @@
       background-color: #f8fafc;
     }
 
-    /* Hücre İçi Düzenlenebilir Saat Alanı (Tek Tip Times New Roman) */
+    /* Hücre İçi Düzenlenebilir Saat Alanı (Excel Kas Hafızası: Tekerlek/Ok Tuzağı Yok) */
     .hour-input {
       width: 100%;
       border: 1px dashed transparent;
@@ -765,13 +772,6 @@
       margin: 0;
       outline: none;
       border-radius: 3px;
-      -moz-appearance: textfield;
-    }
-
-    .hour-input::-webkit-outer-spin-button,
-    .hour-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
     }
 
     .hour-input:hover,
@@ -1013,7 +1013,6 @@
         width: 100% !important;
       }
 
-      /* Sanal render optimizasyonunu baskıda devre dışı bırak ki tüm sayfalar eksiksiz basılsın */
       .person-card-wrapper {
         width: 100% !important;
         display: block !important;
@@ -1153,7 +1152,7 @@
     <div class="actions">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm,.xlsb,.ods" class="hidden" />
       <button type="button" class="btn-secondary" id="btnOpenFile">📂 Excel Seç</button>
-      <button type="button" class="btn-excel" id="btnExportExcel" disabled title="Yapılan saat değişiklikleri işlenmiş güncel Excel dosyasını indirir">📥 Güncel Excel İndir</button>
+      <button type="button" class="btn-excel" id="btnExportExcel" disabled title="Stil ve =SUM() formüllerini koruyarak güncel Excel dosyasını indirir">📥 Güncel Excel İndir</button>
       <button type="button" class="btn-print" id="btnPrintAll" disabled>🖨️ Yazdır / PDF Kaydet</button>
     </div>
   </header>
@@ -1241,7 +1240,7 @@
         <div class="dropzone-icon">📑</div>
         <h2>Yangın Fazla Mesai Excel Dosyasını Sürükleyip Bırakın</h2>
         <p>
-          <strong>Kasım Yangın.xlsx</strong> gibi icmal dosyalarını bıraktığınızda sistem; sayfa üst başlıklarından, tarih sütunlarından ve dosya adından <strong>Ay / Yıl</strong> bilgisini otomatik tespit eder. İzin/rapor durumlarında önizleme üzerinden saatleri düzenleyebilir, güncel Excel çıktısı alabilir ve sıfır (0) görünmeden tek seferde PDF olarak kaydedebilirsiniz.
+          <strong>Kasım Yangın.xlsx</strong> gibi icmal dosyalarını bıraktığınızda sistem; sayfa üst başlıklarından, tarih sütunlarından ve dosya adından <strong>Ay / Yıl</strong> bilgisini otomatik tespit eder. İzin/rapor durumlarında ok tuşlarıyla günler arasında hızla gezinerek saatleri düzenleyebilir, biçim ve formülleri bozulmamış güncel Excel çıktısı alabilir ve PDF olarak kaydedebilirsiniz.
         </p>
         <div class="formats">.XLSX &bull; .XLS &bull; .XLSM &bull; .ODS</div>
       </div>
@@ -1332,6 +1331,23 @@
     const onaylayanTitleInput = document.getElementById("onaylayanTitleInput");
     const sigSpacingSelect = document.getElementById("sigSpacingSelect");
 
+    // Sayısal Ayrıştırma & Türkçe Ondalık Biçimlendirme Yardımcıları
+    function parseHourValue(raw) {
+      if (raw === null || raw === undefined) return 0;
+      const cleaned = String(raw).trim().replace(",", ".");
+      if (!cleaned) return 0;
+      const num = parseFloat(cleaned);
+      if (isNaN(num) || num <= 0) return 0;
+      const clamped = Math.min(24, num);
+      return Math.round(clamped * 100) / 100;
+    }
+
+    function formatHourDisplay(val) {
+      const clean = Math.round((Number(val) || 0) * 100) / 100;
+      if (clean <= 0) return "";
+      return String(clean).replace(".", ",");
+    }
+
     // İlgili aydan bir sonraki ayın ilk gününü hesapla
     function computeNextMonthFirstDay(month, year) {
       let nextM = month + 1;
@@ -1417,7 +1433,6 @@
         };
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(snapshot));
       } catch (err) {
-        // Büyük dosya nedeniyle rawWorkbookBase64 sığmazsa yalnızca personel verilerini kaydet
         try {
           const lightSnapshot = {
             savedAt: new Date().toLocaleString("tr-TR"),
@@ -1497,7 +1512,7 @@
     });
 
     // =========================================================================
-    // KURUM BAŞLIĞI & İMZA ALANLARI DİNLEYİCİLERİ (HEDEFLİ DOM GÜNCELLEMESİ)
+    // KURUM BAŞLIĞI & İMZA ALANLARI DİNLEYİCİLERİ
     // =========================================================================
     orgHeaderInput.addEventListener("input", () => {
       state.signers.orgHeader = orgHeaderInput.value;
@@ -1611,6 +1626,125 @@
       });
     }
 
+    // =========================================================================
+    // EXCEL KAS HAFIZASI: KLAVYE NAVİGASYONU & OLAY DELEGASYONU
+    // =========================================================================
+    previewArea.addEventListener("keydown", (e) => {
+      const target = e.target;
+      if (!target.classList.contains("hour-input")) return;
+
+      const personId = target.dataset.personId;
+      const day = parseInt(target.dataset.day, 10);
+
+      if (e.key === "ArrowDown" || e.key === "Enter") {
+        e.preventDefault();
+        const nextInp = previewArea.querySelector(
+          `.hour-input[data-person-id="${CSS.escape(personId)}"][data-day="${day + 1}"]`
+        );
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.select();
+        } else {
+          // Ayın son günündeyse bir sonraki görünür personelin 1. gününe geç
+          const wrappers = [...previewArea.querySelectorAll(".person-card-wrapper")];
+          const curWrap = target.closest(".person-card-wrapper");
+          const curIdx = wrappers.indexOf(curWrap);
+          if (curIdx >= 0 && curIdx + 1 < wrappers.length) {
+            const firstOfNext = wrappers[curIdx + 1].querySelector('.hour-input[data-day="1"]');
+            if (firstOfNext) {
+              firstOfNext.focus();
+              firstOfNext.select();
+            }
+          }
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const prevInp = previewArea.querySelector(
+          `.hour-input[data-person-id="${CSS.escape(personId)}"][data-day="${day - 1}"]`
+        );
+        if (prevInp) {
+          prevInp.focus();
+          prevInp.select();
+        } else {
+          // 1. gündeyse bir önceki görünür personelin son gününe geç
+          const wrappers = [...previewArea.querySelectorAll(".person-card-wrapper")];
+          const curWrap = target.closest(".person-card-wrapper");
+          const curIdx = wrappers.indexOf(curWrap);
+          if (curIdx > 0) {
+            const prevInputs = wrappers[curIdx - 1].querySelectorAll(".hour-input");
+            if (prevInputs.length > 0) {
+              const lastOfPrev = prevInputs[prevInputs.length - 1];
+              lastOfPrev.focus();
+              lastOfPrev.select();
+            }
+          }
+        }
+      } else if (e.key === "Escape") {
+        target.blur();
+      }
+    });
+
+    previewArea.addEventListener("input", (e) => {
+      const target = e.target;
+      if (!target.classList.contains("hour-input")) return;
+
+      const personId = target.dataset.personId;
+      const day = parseInt(target.dataset.day, 10);
+      const person = state.personnel.find((p) => p.id === personId);
+      if (!person) return;
+
+      const cleanVal = parseHourValue(target.value);
+      person.dailyHours[day] = cleanVal;
+      person.isModified = Object.keys(person.originalDailyHours).some(
+        (k) => (Number(person.dailyHours[k]) || 0) !== (Number(person.originalDailyHours[k]) || 0)
+      );
+      updateSinglePersonDOM(person);
+    });
+
+    previewArea.addEventListener(
+      "blur",
+      (e) => {
+        const target = e.target;
+        if (!target.classList.contains("hour-input")) return;
+
+        const personId = target.dataset.personId;
+        const day = parseInt(target.dataset.day, 10);
+        const person = state.personnel.find((p) => p.id === personId);
+        if (!person) return;
+
+        target.value = formatHourDisplay(person.dailyHours[day]);
+      },
+      true
+    );
+
+    previewArea.addEventListener("click", (e) => {
+      const btnClear = e.target.closest(".btn-clear-val");
+      if (btnClear) {
+        const personId = btnClear.dataset.personId;
+        const day = parseInt(btnClear.dataset.day, 10);
+        const person = state.personnel.find((p) => p.id === personId);
+        if (!person) return;
+
+        person.dailyHours[day] = 0;
+        person.isModified = Object.keys(person.originalDailyHours).some(
+          (k) => (Number(person.dailyHours[k]) || 0) !== (Number(person.originalDailyHours[k]) || 0)
+        );
+        updateSinglePersonDOM(person);
+        return;
+      }
+
+      const btnReset = e.target.closest('[data-action="reset-person"]');
+      if (btnReset) {
+        const personId = btnReset.dataset.personId;
+        const person = state.personnel.find((p) => p.id === personId);
+        if (!person) return;
+
+        person.dailyHours = { ...person.originalDailyHours };
+        person.isModified = false;
+        updateSinglePersonDOM(person);
+      }
+    });
+
     // Dosya Yükleme Olayları
     btnOpenFile.addEventListener("click", () => fileInput.click());
     dropzone.addEventListener("click", () => fileInput.click());
@@ -1713,19 +1847,256 @@
     });
 
     // =========================================================================
-    // GÜNCELLENMİŞ EXCEL (.XLSX) DIŞA AKTARIMI
+    // JSZIP XML CERRAHİSİ İLE STİL & FORMÜL KORUYAN EXCEL (.XLSX/.XLSM) İHRACATI
     // =========================================================================
     btnExportExcel.addEventListener("click", exportUpdatedExcel);
 
-    function exportUpdatedExcel() {
-      if (typeof XLSX === "undefined" || !state.rawWorkbookBase64) {
+    function base64ToUint8Array(base64) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function cellRefToColIndex(cellRef) {
+      const letters = String(cellRef).replace(/[^A-Z]/gi, "").toUpperCase();
+      let col = 0;
+      for (let i = 0; i < letters.length; i++) {
+        col = col * 26 + (letters.charCodeAt(i) - 64);
+      }
+      return col - 1;
+    }
+
+    async function exportUpdatedExcel() {
+      if (!state.rawWorkbookBase64) {
         alert("Orijinal Excel çalışma kitabı bulunamadı. Lütfen dosyayı yeniden yükleyin.");
         return;
       }
 
+      const bytes = base64ToUint8Array(state.rawWorkbookBase64);
+      const isZipArchive = bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
+
+      // .xlsx veya .xlsm ise JSZip ile doğrudan sheet*.xml dosyalarını cerrahi olarak güncelle
+      if (isZipArchive && typeof JSZip !== "undefined") {
+        try {
+          const zip = await JSZip.loadAsync(bytes);
+          const parser = new DOMParser();
+          const serializer = new XMLSerializer();
+
+          const wbXmlFile = zip.file("xl/workbook.xml");
+          const relsXmlFile = zip.file("xl/_rels/workbook.xml.rels");
+
+          if (!wbXmlFile || !relsXmlFile) {
+            throw new Error("Çalışma kitabı XML yapısı çözümlenemedi.");
+          }
+
+          const wbDoc = parser.parseFromString(await wbXmlFile.async("string"), "application/xml");
+          const relsDoc = parser.parseFromString(await relsXmlFile.async("string"), "application/xml");
+
+          // rId -> Target dosya yolu haritası
+          const relMap = new Map();
+          relsDoc.querySelectorAll("Relationship").forEach((rel) => {
+            const id = rel.getAttribute("Id");
+            let target = rel.getAttribute("Target") || "";
+            if (target.startsWith("/")) {
+              target = target.replace(/^\/+/, "");
+            } else if (!target.startsWith("xl/")) {
+              target = "xl/" + target;
+            }
+            relMap.set(id, target);
+          });
+
+          // Sayfa adı -> ZIP içi XML yolu haritası
+          const sheetPathMap = new Map();
+          wbDoc.querySelectorAll("sheet").forEach((sh) => {
+            const name = sh.getAttribute("name");
+            const rId = sh.getAttribute("r:id") || sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+            if (name && rId && relMap.has(rId)) {
+              sheetPathMap.set(name, relMap.get(rId));
+            }
+          });
+
+          // Personelleri sayfa adına göre grupla
+          const peopleBySheet = new Map();
+          state.personnel.forEach((p) => {
+            if (!peopleBySheet.has(p.sheetName)) peopleBySheet.set(p.sheetName, []);
+            peopleBySheet.get(p.sheetName).push(p);
+          });
+
+          for (const [sheetName, peopleList] of peopleBySheet.entries()) {
+            const xmlPath = sheetPathMap.get(sheetName);
+            if (!xmlPath) continue;
+            const sheetFile = zip.file(xmlPath);
+            if (!sheetFile) continue;
+
+            const sheetXmlStr = await sheetFile.async("string");
+            const sheetDoc = parser.parseFromString(sheetXmlStr, "application/xml");
+            const ns = sheetDoc.documentElement.namespaceURI;
+            const sheetData = sheetDoc.getElementsByTagNameNS(ns, "sheetData")[0] || sheetDoc.querySelector("sheetData");
+            if (!sheetData) continue;
+
+            // Satır numarasına göre hızlı erişim haritası (1-tabanlı r özniteliği)
+            const rowMap = new Map();
+            const allRows = sheetData.getElementsByTagNameNS(ns, "row");
+            for (let i = 0; i < allRows.length; i++) {
+              const rNum = parseInt(allRows[i].getAttribute("r"), 10);
+              if (!isNaN(rNum)) rowMap.set(rNum, allRows[i]);
+            }
+
+            peopleList.forEach((person) => {
+              if (person.excelRowIdx === undefined || !person.dayColMap) return;
+              const rowNum = person.excelRowIdx + 1;
+              const rowEl = rowMap.get(rowNum);
+              if (!rowEl) return;
+
+              // Satırdaki mevcut <c> hücrelerini haritala ve varsayılan gün stilini bul
+              const cellMap = new Map();
+              let fallbackDayStyle = null;
+              const dayColSet = new Set(Object.values(person.dayColMap));
+
+              const cells = rowEl.getElementsByTagNameNS(ns, "c");
+              for (let i = 0; i < cells.length; i++) {
+                const cEl = cells[i];
+                const ref = cEl.getAttribute("r");
+                if (ref) {
+                  cellMap.set(ref, cEl);
+                  const colIdx = cellRefToColIndex(ref);
+                  if (!fallbackDayStyle && dayColSet.has(colIdx) && cEl.getAttribute("s")) {
+                    fallbackDayStyle = cEl.getAttribute("s");
+                  }
+                }
+              }
+
+              // 1..31 gün hücrelerini cerrahi olarak güncelle (stiller %100 korunur)
+              for (let d = 1; d <= 31; d++) {
+                const colIdx = person.dayColMap[d];
+                if (colIdx === undefined) continue;
+
+                const cellRef = XLSX.utils.encode_cell({ r: person.excelRowIdx, c: colIdx });
+                const val = Math.round((Number(person.dailyHours[d]) || 0) * 100) / 100;
+                let cEl = cellMap.get(cellRef);
+
+                if (val > 0) {
+                  if (!cEl) {
+                    cEl = sheetDoc.createElementNS(ns, "c");
+                    cEl.setAttribute("r", cellRef);
+                    if (fallbackDayStyle) cEl.setAttribute("s", fallbackDayStyle);
+
+                    // Doğru sütun sırasına yerleştir
+                    let inserted = false;
+                    const currentCells = rowEl.getElementsByTagNameNS(ns, "c");
+                    for (let j = 0; j < currentCells.length; j++) {
+                      const existingCol = cellRefToColIndex(currentCells[j].getAttribute("r"));
+                      if (existingCol > colIdx) {
+                        rowEl.insertBefore(cEl, currentCells[j]);
+                        inserted = true;
+                        break;
+                      }
+                    }
+                    if (!inserted) rowEl.appendChild(cEl);
+                    cellMap.set(cellRef, cEl);
+                  }
+
+                  // Metin/inlineStr tipini kaldır (sayısal değer yazılacak, stil 's' korunur)
+                  const tAttr = cEl.getAttribute("t");
+                  if (tAttr && tAttr !== "n") {
+                    cEl.removeAttribute("t");
+                  }
+                  const isEl = cEl.getElementsByTagNameNS(ns, "is")[0];
+                  if (isEl) cEl.removeChild(isEl);
+
+                  let vEl = cEl.getElementsByTagNameNS(ns, "v")[0];
+                  if (!vEl) {
+                    vEl = sheetDoc.createElementNS(ns, "v");
+                    cEl.appendChild(vEl);
+                  }
+                  vEl.textContent = String(val);
+                } else if (cEl) {
+                  // Değer 0 ise hücreyi temiz bırak (sıfır kalabalığı oluşmaz, stil korunur)
+                  const tAttr = cEl.getAttribute("t");
+                  if (tAttr && tAttr !== "n") {
+                    cEl.removeAttribute("t");
+                  }
+                  const vEl = cEl.getElementsByTagNameNS(ns, "v")[0];
+                  if (vEl) cEl.removeChild(vEl);
+                  const isEl = cEl.getElementsByTagNameNS(ns, "is")[0];
+                  if (isEl) cEl.removeChild(isEl);
+                }
+              }
+
+              // TOPLAM hücresini güncelle: <f> (=SUM) formülü varsa ASLA dokunma, yalnızca önbellek <v> değerini güncelle
+              if (person.totalColIdx !== undefined && person.totalColIdx >= 0) {
+                const totRef = XLSX.utils.encode_cell({ r: person.excelRowIdx, c: person.totalColIdx });
+                const totVal = Math.round(
+                  (person.daySum > 0 ? person.daySum : (person.hasManualTotalOnly ? person.sheetTotal : 0)) * 100
+                ) / 100;
+                const totCell = cellMap.get(totRef);
+
+                if (totCell) {
+                  const fEl = totCell.getElementsByTagNameNS(ns, "f")[0];
+                  if (fEl) {
+                    // Formül korunuyor, yalnızca önbellek <v> güncelleniyor
+                    let vEl = totCell.getElementsByTagNameNS(ns, "v")[0];
+                    if (!vEl) {
+                      vEl = sheetDoc.createElementNS(ns, "v");
+                      totCell.appendChild(vEl);
+                    }
+                    vEl.textContent = String(totVal);
+                  } else {
+                    const tAttr = totCell.getAttribute("t");
+                    if (tAttr && tAttr !== "n") totCell.removeAttribute("t");
+                    let vEl = totCell.getElementsByTagNameNS(ns, "v")[0];
+                    if (!vEl) {
+                      vEl = sheetDoc.createElementNS(ns, "v");
+                      totCell.appendChild(vEl);
+                    }
+                    vEl.textContent = String(totVal);
+                  }
+                }
+              }
+            });
+
+            const updatedXml = serializer.serializeToString(sheetDoc);
+            zip.file(xmlPath, updatedXml);
+          }
+
+          const outBlob = await zip.generateAsync({
+            type: "blob",
+            compression: "DEFLATE",
+            compressionOptions: { level: 6 }
+          });
+
+          const extMatch = state.fileName.match(/\.(xlsm|xlsx)$/i);
+          const outExt = extMatch ? extMatch[1].toLowerCase() : "xlsx";
+          const baseName = state.fileName.replace(/\.(xlsx|xls|xlsm|xlsb|ods)$/i, "");
+          const outName = `Guncel_${baseName || "Fazla_Mesai"}.${outExt}`;
+
+          const url = URL.createObjectURL(outBlob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = outName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          return;
+        } catch (zipErr) {
+          console.warn("JSZip XML cerrahisi yedek moda düşüyor:", zipErr);
+        }
+      }
+
+      // Eski ikili .xls veya .ods dosyaları için SheetJS yedek ihracatı
+      if (typeof XLSX === "undefined") {
+        alert("Excel dışa aktarma kütüphanesi yüklenemedi.");
+        return;
+      }
+
       try {
-        const wb = XLSX.read(state.rawWorkbookBase64, {
-          type: "base64",
+        const wb = XLSX.read(bytes, {
+          type: "array",
           cellStyles: true,
           cellDates: true,
           cellNF: true
@@ -1741,21 +2112,25 @@
             const addr = XLSX.utils.encode_cell({ r: person.excelRowIdx, c: colIdx });
             const val = Number(person.dailyHours[d]) || 0;
 
-            if (!ws[addr]) {
-              ws[addr] = { t: "n", v: val };
-            } else {
-              ws[addr].t = "n";
-              ws[addr].v = val;
+            if (val > 0) {
+              if (!ws[addr]) ws[addr] = { t: "n", v: val };
+              else {
+                ws[addr].t = "n";
+                ws[addr].v = val;
+                delete ws[addr].w;
+              }
+            } else if (ws[addr]) {
+              delete ws[addr].v;
               delete ws[addr].w;
+              ws[addr].t = "z";
             }
           }
 
           if (person.totalColIdx !== undefined && person.totalColIdx >= 0) {
             const totAddr = XLSX.utils.encode_cell({ r: person.excelRowIdx, c: person.totalColIdx });
             const totVal = person.daySum > 0 ? person.daySum : (person.hasManualTotalOnly ? person.sheetTotal : 0);
-            if (!ws[totAddr]) {
-              ws[totAddr] = { t: "n", v: totVal };
-            } else {
+            if (!ws[totAddr]) ws[totAddr] = { t: "n", v: totVal };
+            else {
               ws[totAddr].t = "n";
               ws[totAddr].v = totVal;
               delete ws[totAddr].w;
@@ -1764,8 +2139,7 @@
         });
 
         const baseName = state.fileName.replace(/\.(xlsx|xls|xlsm|xlsb|ods)$/i, "");
-        const outName = `Guncel_${baseName || "Fazla_Mesai"}.xlsx`;
-        XLSX.writeFile(wb, outName);
+        XLSX.writeFile(wb, `Guncel_${baseName || "Fazla_Mesai"}.xlsx`);
       } catch (err) {
         console.error(err);
         alert("Güncellenmiş Excel dosyası oluşturulurken hata oluştu: " + err.message);
@@ -2150,8 +2524,8 @@
         const upperName = rawName.toLocaleUpperCase("tr-TR");
         if (
           upperName.includes("DİKKAT EDİLECEK") ||
-          upperName.includes("MÜDÜR") ||
-          upperName.includes("KOORDİNATÖR")
+          upperName.includes("KOORDİNATÖR") ||
+          (upperName.includes("MÜDÜR") && (siraRaw === null || siraRaw === undefined || String(siraRaw).trim() === ""))
         ) {
           break;
         }
@@ -2166,10 +2540,9 @@
           const colIdx = dayColMap[d];
           if (colIdx !== undefined) {
             const val = grid[r][colIdx]?.rawVal;
-            const num = typeof val === "number" && !isNaN(val) ? val : parseFloat(String(val || "").replace(",", "."));
-            const cleanNum = !isNaN(num) && num > 0 ? num : 0;
+            const cleanNum = parseHourValue(val);
             dailyHours[d] = cleanNum;
-            daySum += cleanNum;
+            daySum = Math.round((daySum + cleanNum) * 100) / 100;
           } else {
             dailyHours[d] = 0;
           }
@@ -2180,7 +2553,7 @@
         for (let c = maxDayCol + 1; c < Math.min(grid[r].length, maxDayCol + 6); c++) {
           const v = grid[r][c]?.rawVal;
           if (typeof v === "number" && !isNaN(v)) {
-            sheetTotal = v;
+            sheetTotal = Math.round(v * 100) / 100;
             totalColIdx = c;
             break;
           }
@@ -2231,7 +2604,7 @@
       const daysInMonth = new Date(state.year, state.month, 0).getDate();
       let sum = 0;
       for (let d = 1; d <= daysInMonth; d++) {
-        sum += Number(person.dailyHours[d]) || 0;
+        sum = Math.round((sum + (Number(person.dailyHours[d]) || 0)) * 100) / 100;
       }
       person.daySum = sum;
       if (sum > 0) {
@@ -2301,7 +2674,7 @@
       const effectiveTotal = person.daySum > 0 ? person.daySum : person.sheetTotal;
       const totalEl = row.querySelector(".js-sb-total");
       if (totalEl) {
-        totalEl.innerHTML = effectiveTotal > 0 ? `<strong>${effectiveTotal}</strong> saat` : "Boş";
+        totalEl.innerHTML = effectiveTotal > 0 ? `<strong>${formatHourDisplay(effectiveTotal)}</strong> saat` : "Boş";
       }
 
       const modEl = row.querySelector(".js-sb-mod");
@@ -2329,7 +2702,7 @@
           const inp = tr.querySelector(".hour-input");
           if (inp) {
             if (document.activeElement !== inp) {
-              inp.value = hrs > 0 ? String(hrs) : "";
+              inp.value = formatHourDisplay(hrs);
             }
             inp.classList.toggle("is-edited", hrs !== origHrs);
           }
@@ -2342,7 +2715,7 @@
         const totalCell = wrapper.querySelector(".js-total-cell");
         if (totalCell) {
           const tot = person.daySum > 0 ? person.daySum : (person.hasManualTotalOnly ? person.sheetTotal : 0);
-          totalCell.textContent = tot > 0 ? String(tot) : "";
+          totalCell.textContent = formatHourDisplay(tot);
         }
 
         const resetBtn = wrapper.querySelector('[data-action="reset-person"]');
@@ -2385,7 +2758,7 @@
             : "pill-memur";
 
           const effectiveTotal = person.daySum > 0 ? person.daySum : person.sheetTotal;
-          const totalHtml = effectiveTotal > 0 ? `<strong>${effectiveTotal}</strong> saat` : "Boş";
+          const totalHtml = effectiveTotal > 0 ? `<strong>${formatHourDisplay(effectiveTotal)}</strong> saat` : "Boş";
 
           const info = document.createElement("div");
           info.className = "sheet-info";
@@ -2518,23 +2891,17 @@
           wrapper.id = `person-wrapper-${person.id}`;
           wrapper.className = "person-card-wrapper" + (idx > 0 ? " page-break" : "");
 
-          // Kağıt dışı üst araç çubuğu (A4 kağıdının dışında durur)
+          // Kağıt dışı üst araç çubuğu
           const screenBar = document.createElement("div");
           screenBar.className = "card-screen-toolbar no-print";
           screenBar.innerHTML = `
             <span class="hint">
-              <strong>${escapeHtml(person.name)}</strong> (${escapeHtml(person.sheetName)}) &bull; Süre hücresinden saati değiştirebilir veya <strong>Veriyi Sil</strong> ile temizleyebilirsiniz.
+              <strong>${escapeHtml(person.name)}</strong> (${escapeHtml(person.sheetName)}) &bull; ↑/↓ ok tuşlarıyla günler arasında hızla gezebilir veya <strong>Veriyi Sil</strong> ile temizleyebilirsiniz.
             </span>
             <div style="display:flex; gap:6px; align-items:center;">
-              <button type="button" class="btn-reset-person ${person.isModified ? "" : "hidden"}" data-action="reset-person">↩️ Orijinale Döndür</button>
+              <button type="button" class="btn-reset-person ${person.isModified ? "" : "hidden"}" data-action="reset-person" data-person-id="${escapeHtml(person.id)}">↩️ Orijinale Döndür</button>
             </div>
           `;
-
-          screenBar.querySelector('[data-action="reset-person"]').addEventListener("click", () => {
-            person.dailyHours = { ...person.originalDailyHours };
-            person.isModified = false;
-            updateSinglePersonDOM(person);
-          });
 
           // Saf A4 Kağıt Sayfası
           const page = document.createElement("section");
@@ -2597,30 +2964,14 @@
             tdHour.className = "align-center";
 
             const inp = document.createElement("input");
-            inp.type = "number";
-            inp.min = "0";
-            inp.max = "24";
-            inp.step = "0.5";
+            inp.type = "text";
+            inp.inputMode = "decimal";
+            inp.autocomplete = "off";
+            inp.dataset.personId = person.id;
+            inp.dataset.day = String(d);
             inp.className = "hour-input" + (hrs !== origHrs ? " is-edited" : "");
-            inp.value = hrs > 0 ? String(hrs) : "";
-            inp.title = "İzin/rapor durumunda saati değiştirmek için tıklayın";
-
-            inp.addEventListener("input", () => {
-              const raw = inp.value.trim();
-              const parsed = raw === "" ? 0 : parseFloat(raw);
-              const cleanVal = !isNaN(parsed) && parsed > 0 ? parsed : 0;
-
-              person.dailyHours[d] = cleanVal;
-              person.isModified = Object.keys(person.originalDailyHours).some(
-                (k) => (Number(person.dailyHours[k]) || 0) !== (Number(person.originalDailyHours[k]) || 0)
-              );
-              updateSinglePersonDOM(person);
-            });
-
-            inp.addEventListener("blur", () => {
-              const val = Number(person.dailyHours[d]) || 0;
-              inp.value = val > 0 ? String(val) : "";
-            });
+            inp.value = formatHourDisplay(hrs);
+            inp.title = "Saat girin (↑ / ↓ ok tuşlarıyla günler arasında gezebilirsiniz)";
 
             tdHour.appendChild(inp);
 
@@ -2630,16 +2981,11 @@
 
             const btnClear = document.createElement("button");
             btnClear.type = "button";
+            btnClear.dataset.personId = person.id;
+            btnClear.dataset.day = String(d);
             btnClear.className = "btn-row-act btn-clear-val" + (hrs === 0 ? " hidden" : "");
             btnClear.title = "Bu günün saat verisini temizle (İzin/Rapor)";
             btnClear.textContent = "Veriyi Sil";
-            btnClear.addEventListener("click", () => {
-              person.dailyHours[d] = 0;
-              person.isModified = Object.keys(person.originalDailyHours).some(
-                (k) => (Number(person.dailyHours[k]) || 0) !== (Number(person.originalDailyHours[k]) || 0)
-              );
-              updateSinglePersonDOM(person);
-            });
 
             actWrap.appendChild(btnClear);
             tdSign.appendChild(actWrap);
@@ -2655,7 +3001,7 @@
           trTotal.className = "person-total-row";
           trTotal.innerHTML = `
             <td class="align-right">TOPLAM</td>
-            <td class="align-center js-total-cell">${finalTotal > 0 ? finalTotal : ""}</td>
+            <td class="align-center js-total-cell">${formatHourDisplay(finalTotal)}</td>
             <td></td>
           `;
           tbody.appendChild(trTotal);
